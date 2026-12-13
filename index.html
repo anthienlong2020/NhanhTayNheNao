@@ -691,7 +691,8 @@ var DEF_SETS = [
   {id:'d:mix', name:'Tổng hợp (mặc định)', list:EMOJI},
   {id:'d:fruit', name:'Trái cây & rau củ', list:['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🥑','🍉','🍋','🥕','🌽','🍄','🍅','🥥','🥭','🍐','🍊','🥦','🍆','🌶️','🥐','🍞','🧀','🍩','🍦','🍕','🍔','🍪','🎂','🍫']},
   {id:'d:animal', name:'Con vật', list:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦉','🐺','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐢','🐍','🐙','🦀','🐠','🐳','🐬','🐘']},
-  {id:'d:thing', name:'Đồ vật & thể thao', list:['⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🎸','🎹','🥁','🎺','🚗','🚕','🚌','🚑','🚒','🚜','🚲','✈️','🚀','⛵','🚁','🎈','🎁','🎲','🧸','🔔','⌚','📷','💡','📚','✏️','🎨','⭐','🌙','☀️','🔥','💎','🌸']}
+  {id:'d:thing', name:'Đồ vật & thể thao', list:['⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🎸','🎹','🥁','🎺','🚗','🚕','🚌','🚑','🚒','🚜','🚲','✈️','🚀','⛵','🚁','🎈','🎁','🎲','🧸','🔔','⌚','📷','💡','📚','✏️','🎨','⭐','🌙','☀️','🔥','💎','🌸']},
+  {id:'d:abc', name:'Chữ cái & số', list:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')}
 ];
 function curUser(){ if(S.cur && S.cur.indexOf('u:')===0){ for(var i=0;i<S.sets.length;i++) if('u:'+S.sets[i].id===S.cur) return S.sets[i]; } return null; }
 function curDef(){ for(var i=0;i<DEF_SETS.length;i++) if(DEF_SETS[i].id===S.cur) return DEF_SETS[i]; return DEF_SETS[0]; }
@@ -778,7 +779,7 @@ var MEM_LEVELS=[
 ];
 var TRAIN_SPEC=[[2,2,5],[2,3,6],[2,4,6],[3,4,7],[4,4,8],[4,5,9],[4,6,10],[5,6,10],[6,6,10],[6,6,8],[6,7,9],[6,8,9],[7,8,9],[8,8,10],[8,8,8],[8,9,9],[8,10,10],[8,10,8],[10,10,10],[10,10,7]];
 var TRAIN_LEVELS=TRAIN_SPEC.map(function(t,i){ var lv=i+1; return {n:'Bài '+lv, r:t[0], c:t[1], peek:t[2], hint:lv<=8?3:lv<=14?2:1, one:lv>=11, train:true, lv:lv}; });
-var ALLEMO=(function(){ var seen={}, out=[]; DEF_SETS.forEach(function(d){ d.list.forEach(function(e){ if(!seen[e]){ seen[e]=1; out.push(e); } }); }); return out; })();
+var ALLEMO=(function(){ var seen={}, out=[]; DEF_SETS.forEach(function(d){ if(d.id==='d:abc') return; d.list.forEach(function(e){ if(!seen[e]){ seen[e]=1; out.push(e); } }); }); return out; })();
 function fmtTime(ms,dec){ var s=Math.max(0,ms)/1000, m=Math.floor(s/60), r=s-m*60; return m+':'+(dec? (r<10?'0':'')+r.toFixed(1) : (Math.floor(r)<10?'0':'')+Math.floor(r)); }
 function seedKeyFrom(str){ var d=String(str||'').replace(/\D/g,'').slice(0,9); if(d) return String(parseInt(d,10));
   var t=new Date(); return String(t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()); }
@@ -865,7 +866,7 @@ function render(){
     var t=G.types[v], f=document.createElement('div'); f.className='face';
     el.style.setProperty('--h', G.tintOne? 210 : Math.round((v*137.508)%360));
     if(t.img){ f.classList.add('pic'); var im=document.createElement('img'); im.src=t.img; f.appendChild(im); }
-    else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; f.appendChild(s); }
+    else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; if(/^[A-Z0-9]$/.test(t.em)){ s.style.color='hsl('+((t.em.charCodeAt(0)*47)%360)+',70%,42%)'; s.style.fontWeight='800'; s.style.fontFamily='"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif'; } f.appendChild(s); }
     el.appendChild(f);
     box.appendChild(el); G.els.push(el); G.map[r+','+c]=el;
   }
@@ -1400,7 +1401,7 @@ var I18N_E={
 'Chưa chơi màn nào':'No levels played yet',
 'Nhập môn':'Beginner','Dễ':'Easy','Vừa':'Medium','Khó':'Hard','Rất khó':'Very hard','Siêu khó':'Extreme','Rất dễ':'Very easy','Điên':'Crazy','Ác mộng':'Nightmare','Nghỉ chơi':'Give up',
 'Dồn sang trái':'Slide left','Dồn sang phải':'Slide right','Dồn từ trên xuống':'Slide down','Dồn từ dưới lên':'Slide up','Dồn từ trong ra ngoài':'Slide outward','Dồn từ ngoài vào tâm':'Slide to center','Ngẫu nhiên mỗi lượt':'Random each turn',
-'Menu':'Menu','Tổng hợp (mặc định)':'Mixed (default)','Trái cây & rau củ':'Fruit & veggies','Con vật':'Animals','Đồ vật & thể thao':'Objects & sports',
+'Menu':'Menu','Tổng hợp (mặc định)':'Mixed (default)','Chữ cái & số':'Letters & numbers','Trái cây & rau củ':'Fruit & veggies','Con vật':'Animals','Đồ vật & thể thao':'Objects & sports',
 'Bộ mặc định của game':'Game default sets','Bộ ảnh của bạn':'Your image sets','Tạo bộ ảnh mới':'Create new image set','Bộ ảnh của tôi':'My image set','Bộ ảnh bạn gửi':'Shared image set',
 'Bảng kết quả (thời gian tốt nhất)':'Results (best times)','Các màn đã chơi':'Levels played','Màn ngẫu nhiên':'Random level','Chơi mã này':'Play this code',
 'Nhập mã màn của bạn bè...':"Enter a friend's level code...",'Hãy nhập mã màn':'Enter a level code',
