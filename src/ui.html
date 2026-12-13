@@ -139,6 +139,13 @@
   <div class="row"><label>Ảnh nền ẩn dưới bàn (lộ dần khi xóa)</label>
     <input type="file" id="fBg" accept="image/*">
     <div class="note">Bỏ trống: dùng ảnh nền tự vẽ.</div></div>
+  <div class="row"><label>Bộ ảnh (gửi bạn bè cùng chơi)</label>
+    <div class="btns" style="margin-top:0">
+      <button id="bPackSave">💾 Lưu / gửi bộ ảnh</button>
+      <button id="bPackOpen">📂 Mở bộ ảnh</button>
+    </div>
+    <input type="file" id="fPack" accept=".json,application/json" hidden>
+    <div class="note">Lưu thành 1 file (ảnh + ảnh nền). Bạn bè bấm "Mở bộ ảnh" chọn file đó là chơi được.</div></div>
   <div class="btns">
     <button id="bClearImgs">🗑 Bỏ ảnh riêng</button>
     <span class="sp"></span>
@@ -368,6 +375,36 @@ $('fImgs').onchange=function(){
 };
 $('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ S.bg=d; toast('Đã chọn ảnh nền'); }); };
 $('bClearImgs').onclick=function(){ S.userImgs=[]; S.bg=null; showThumbs(); toast('Đã bỏ ảnh riêng và ảnh nền'); };
+// ---------- Bộ ảnh: lưu ra file để chia sẻ, mở file bạn gửi ----------
+$('bPackSave').onclick=function(){
+  if(!S.userImgs.length && !S.bg){ toast('Chưa có ảnh riêng để lưu'); return; }
+  var pack={app:'NhanhTayLeMat', v:1, imgs:S.userImgs, bg:S.bg||null};
+  var name='NhanhTay_BoAnh_'+S.userImgs.length+'anh.json';
+  var blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
+  var file=null; try{ file=new File([blob],name,{type:'application/json'}); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'Bộ ảnh Nhanh Tay Lẹ Mắt', text:'Mở game, vào ⚙️ > Mở bộ ảnh để chơi với bộ ảnh này nhé!'}).catch(function(){});
+    return;
+  }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  toast('Đã lưu file '+name);
+};
+$('bPackOpen').onclick=function(){ $('fPack').click(); };
+$('fPack').onchange=function(){
+  var f=this.files[0]; this.value=''; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var p=JSON.parse(fr.result);
+      if(!p || p.app!=='NhanhTayLeMat' || !Array.isArray(p.imgs)) throw 0;
+      var ok=p.imgs.filter(function(x){ return typeof x==='string' && /^data:image\/(webp|png|jpeg|gif);base64,/.test(x); });
+      S.userImgs=ok; if(typeof p.bg==='string' && /^data:image\//.test(p.bg)) S.bg=p.bg;
+      showThumbs(); toast('Đã mở bộ '+ok.length+' ảnh, bấm Chơi ván mới');
+    }catch(e){ toast('File này không phải bộ ảnh của game'); }
+  };
+  fr.readAsText(f);
+};
 $('bApply').onclick=function(){
   var sz=$('sSize').value.split('x'); S.rows=+sz[0]; S.cols=+sz[1];
   S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; S.bub=$('sBub').value; save();
