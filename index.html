@@ -83,6 +83,7 @@
     <button id="bHint">💡 Gợi ý <span id="hintN"></span></button>
     <button id="bShuffle">🔀 Xáo</button>
     <button id="bNew" class="pri">▶ Ván mới</button>
+    <button id="bFull" title="Phóng toàn màn hình" aria-label="Phóng toàn màn hình">⛶</button>
     <button id="bSet">⚙️</button>
     <button id="bInst" title="Cài app ra màn hình chính" aria-label="Cài app ra màn hình chính" hidden>⭐</button>
   </header>
@@ -117,15 +118,25 @@
       <option value="heart">Trái tim</option>
       <option value="star">Ngôi sao</option>
     </select></div>
-  <div class="row"><label>Ảnh của bạn (chọn nhiều ảnh, mỗi ảnh thành 1 cặp)</label>
+  <div class="row"><label>Bộ ảnh</label>
+    <select id="sSet"></select>
+    <div class="note" id="setNote"></div></div>
+  <div id="customBox">
+  <div class="row"><label>Tên bộ ảnh</label>
+    <input type="text" id="sName" maxlength="40" style="width:100%;font:inherit;font-size:14px;padding:7px;border-radius:8px;border:0;background:#fff;color:#222"></div>
+  <div class="row"><label>Thêm ảnh vào bộ (chọn nhiều ảnh, mỗi ảnh thành 1 cặp)</label>
     <input type="file" id="fImgs" accept="image/*" multiple>
     <div class="thumbs" id="thumbs"></div>
-    <div class="note" id="imgNote">Chưa có ảnh riêng: dùng hình mặc định.</div></div>
+    <div class="note" id="imgNote"></div></div>
   <div class="row"><label>Khi ít ảnh hơn số cặp trên bàn</label>
     <select id="sFill">
       <option value="repeat">Lặp lại ảnh của bạn</option>
       <option value="default">Bù thêm hình mặc định</option>
     </select></div>
+  <div class="row"><label>Ảnh nền ẩn dưới bàn (lộ dần khi xóa)</label>
+    <input type="file" id="fBg" accept="image/*">
+    <div class="note">Bỏ trống: dùng ảnh nền tự vẽ. Mỗi bộ ảnh có ảnh nền riêng.</div></div>
+  </div>
   <div class="row"><label>Kiểu bong bóng</label>
     <select id="sBub">
       <option value="color">Bong bóng màu</option>
@@ -136,9 +147,6 @@
       <option value="type">Mỗi hình một màu (dễ hơn)</option>
       <option value="one">Cùng một màu (khó hơn)</option>
     </select></div>
-  <div class="row"><label>Ảnh nền ẩn dưới bàn (lộ dần khi xóa)</label>
-    <input type="file" id="fBg" accept="image/*">
-    <div class="note">Bỏ trống: dùng ảnh nền tự vẽ.</div></div>
   <div class="row"><label>Bộ ảnh (gửi bạn bè cùng chơi)</label>
     <div class="btns" style="margin-top:0">
       <button id="bPackSave">💾 Lưu / gửi bộ ảnh</button>
@@ -147,7 +155,7 @@
     <input type="file" id="fPack" accept=".json,application/json" hidden>
     <div class="note">Lưu thành 1 file (ảnh + ảnh nền). Bạn bè bấm "Mở bộ ảnh" chọn file đó là chơi được.</div></div>
   <div class="btns">
-    <button id="bClearImgs">🗑 Bỏ ảnh riêng</button>
+    <button id="bClearImgs">🗑 Bỏ bộ này</button>
     <span class="sp"></span>
     <button id="bClose">Đóng</button>
     <button id="bApply" class="pri">Chơi ván mới</button>
@@ -163,7 +171,7 @@
 
 <div class="modal" id="mHow"><div class="card" style="text-align:center">
   <div class="big">⭐</div>
-  <h2>Cài game ra màn hình chính</h2>
+  <h2 id="howH">Cài game ra màn hình chính</h2>
   <p id="howT"></p>
   <div class="btns" style="justify-content:center"><button id="bHowX" class="pri">Đã hiểu</button></div>
 </div></div>
@@ -524,10 +532,34 @@ var L = window.GameLogic;
 var EMOJI = ['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🥑','🍉','🍋','🥕','🌽','🍄','🌻','🌸','🍀','🌵','🐶','🐱','🐼','🐸','🦊','🐵','🐧','🐢','🐙','🦋','🐝','🐞','🐠','🦄','⚽','🏀','🎈','🎁','🎵','🚗','🚀','⭐','🌙','☀️','⚡','❄️','🔥','💎','🎲','🧸','🍩','🍦','🍕','🍔','🍪','🎂','🐳','🦁','🐯','🐨','🐷','🐮'];
 var $ = function(id){return document.getElementById(id);};
 
-var S = { rows:8, cols:6, shape:'rect', fill:'repeat', tint:'type', userImgs:[], bg:null };
+var S = { rows:8, cols:6, shape:'rect', fill:'repeat', tint:'type', cur:'d:mix', sets:[] };
 var G = null; // ván hiện tại
 var LS = 'ntlm_v1';
-try { var saved = JSON.parse(localStorage.getItem(LS)||'null'); if(saved) Object.assign(S, saved); } catch(e){}
+var legacyImgs=null, legacyBg=null;
+try { var saved = JSON.parse(localStorage.getItem(LS)||'null');
+  if(saved){ if(Array.isArray(saved.userImgs)){ legacyImgs=saved.userImgs; legacyBg=saved.bg||null; } delete saved.userImgs; delete saved.bg; Object.assign(S, saved); }
+} catch(e){}
+if(!Array.isArray(S.sets)) S.sets=[];
+// Bộ ảnh mặc định của game (emoji)
+var DEF_SETS = [
+  {id:'d:mix', name:'Tổng hợp (mặc định)', list:EMOJI},
+  {id:'d:fruit', name:'Trái cây & rau củ', list:['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🥑','🍉','🍋','🥕','🌽','🍄','🍅','🥥','🥭','🍐','🍊','🥦','🍆','🌶️','🥐','🍞','🧀','🍩','🍦','🍕','🍔','🍪','🎂','🍫']},
+  {id:'d:animal', name:'Con vật', list:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦉','🐺','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐢','🐍','🐙','🦀','🐠','🐳','🐬','🐘']},
+  {id:'d:thing', name:'Đồ vật & thể thao', list:['⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🎸','🎹','🥁','🎺','🚗','🚕','🚌','🚑','🚒','🚜','🚲','✈️','🚀','⛵','🚁','🎈','🎁','🎲','🧸','🔔','⌚','📷','💡','📚','✏️','🎨','⭐','🌙','☀️','🔥','💎','🌸']}
+];
+function curUser(){ if(S.cur && S.cur.indexOf('u:')===0){ for(var i=0;i<S.sets.length;i++) if('u:'+S.sets[i].id===S.cur) return S.sets[i]; } return null; }
+function curDef(){ for(var i=0;i<DEF_SETS.length;i++) if(DEF_SETS[i].id===S.cur) return DEF_SETS[i]; return DEF_SETS[0]; }
+function newUserSet(name, imgs, bg){
+  var id=Date.now().toString(36)+Math.floor(Math.random()*1e3).toString(36);
+  var set={id:id, name:name||('Bộ ảnh '+(S.sets.length+1)), imgs:imgs||[], bg:bg||null};
+  S.sets.push(set); S.cur='u:'+id; return set;
+}
+function ensureUser(){ return curUser() || newUserSet(); }
+// Các biến tiện dụng: ảnh và ảnh nền của bộ đang dùng (không lưu trùng)
+Object.defineProperty(S,'userImgs',{enumerable:false, get:function(){ var u=curUser(); return u? u.imgs : []; }, set:function(v){ ensureUser().imgs=v; }});
+Object.defineProperty(S,'bg',{enumerable:false, get:function(){ var u=curUser(); return u? u.bg : null; }, set:function(v){ ensureUser().bg=v; }});
+if(legacyImgs && legacyImgs.length && !S.sets.length){ newUserSet('Bộ ảnh của tôi', legacyImgs, legacyBg); }
+if(!curUser() && S.cur.indexOf('d:')!==0) S.cur='d:mix';
 function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast('Bộ nhớ trình duyệt đầy, ảnh sẽ không được lưu lại.'); } }
 
 // ---------- Ảnh nền tự vẽ ----------
@@ -576,13 +608,16 @@ function clearBlack(src, cb){
   }; im.onerror=function(){ cb(src); }; im.src=src;
 }
 function fixOldImgs(done){
-  var list=S.userImgs, left=0, changed=false;
-  list.forEach(function(src,i){ if(src.indexOf('data:image/jpeg')===0){ left++; clearBlack(src,function(r){ if(r!==src){ list[i]=r; changed=true; } if(--left===0){ if(changed) save(); done(changed); } }); } });
+  var left=0, changed=false;
+  S.sets.forEach(function(set){ var list=set.imgs;
+    list.forEach(function(src,i){ if(src.indexOf('data:image/jpeg')===0){ left++; clearBlack(src,function(r){ if(r!==src){ list[i]=r; changed=true; } if(--left===0){ if(changed) save(); done(changed); } }); } });
+  });
   if(!left) done(false);
 }
 
 // ---------- Ván mới ----------
 function buildTypes(pairs){
+  if(!curUser()){ var dl=L.shuffleArr(curDef().list.map(function(ch){return {em:ch};}), Math.random); return dl.slice(0, Math.min(pairs, dl.length)); }
   var u=S.userImgs.map(function(s){return {img:s};});
   var e=L.shuffleArr(EMOJI.map(function(ch){return {em:ch};}), Math.random);
   if(!u.length) return e.slice(0, Math.min(pairs, e.length));
@@ -705,29 +740,59 @@ $('bAgain').onclick=function(){ $('mWin').classList.remove('show'); newGame(); }
 $('bView').onclick=function(){ $('mWin').classList.remove('show'); };
 
 // ---------- Cài đặt ----------
-function showThumbs(){
-  $('thumbs').innerHTML=S.userImgs.map(function(s){return '<img src="'+s+'">';}).join('');
-  $('imgNote').textContent=S.userImgs.length? (S.userImgs.length+' ảnh riêng → '+(S.userImgs.length*2)+' ô.') : 'Chưa có ảnh riêng: dùng hình mặc định.';
+function fillSetSelect(){
+  var sel=$('sSet'), h='<optgroup label="Bộ mặc định của game">';
+  DEF_SETS.forEach(function(d){ h+='<option value="'+d.id+'">'+d.name+' ('+d.list.length+' hình)</option>'; });
+  h+='</optgroup>';
+  if(S.sets.length){ h+='<optgroup label="Bộ ảnh của bạn">'; S.sets.forEach(function(x){ h+='<option value="u:'+x.id+'">'+esc(x.name)+' ('+x.imgs.length+' ảnh)</option>'; }); h+='</optgroup>'; }
+  h+='<option value="new">➕ Tạo bộ ảnh mới...</option>';
+  sel.innerHTML=h; sel.value=S.cur;
 }
+function esc(t){ return String(t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function showThumbs(){
+  var u=curUser(); $('customBox').style.display=u?'':'none'; $('bClearImgs').style.display=u?'':'none';
+  $('bPackSave').disabled=!u;
+  fillSetSelect();
+  if(!u){
+    $('setNote').textContent='Bộ mặc định: không cần tải ảnh. Muốn dùng ảnh riêng, chọn "Tạo bộ ảnh mới".';
+    return;
+  }
+  $('setNote').textContent='';
+  if(document.activeElement!==$('sName')) $('sName').value=u.name;
+  $('thumbs').innerHTML=u.imgs.map(function(s){return '<img src="'+s+'">';}).join('');
+  $('imgNote').textContent=u.imgs.length? (u.imgs.length+' ảnh → '+(u.imgs.length*2)+' ô.') : 'Bộ này chưa có ảnh: chọn ảnh ở trên để thêm.';
+  $('sFill').value=S.fill;
+}
+$('sSet').onchange=function(){
+  var v=this.value;
+  if(v==='new'){ newUserSet(); save(); } else { S.cur=v; save(); }
+  showThumbs();
+};
+$('sName').oninput=function(){ var u=curUser(); if(!u) return; u.name=this.value.trim()||'Bộ ảnh'; save(); fillSetSelect(); };
 $('bSet').onclick=function(){
-  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sFill').value=S.fill; $('sTint').value=S.tint||'type'; $('sBub').value=S.bub||'color'; showThumbs();
+  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sTint').value=S.tint||'type'; $('sBub').value=S.bub||'color'; showThumbs();
   $('mSet').classList.add('show');
 };
 $('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('fImgs').onchange=function(){
   var files=[].slice.call(this.files), out=[], n=files.length; if(!n) return;
-  files.forEach(function(f,i){ shrink(f,160,function(d0){ clearBlack(d0,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }); }, true); });
+  files.forEach(function(f,i){ shrink(f,160,function(d0){ clearBlack(d0,function(d){ out[i]=d; if(--n===0){ var u=ensureUser(); u.imgs=u.imgs.concat(out.filter(Boolean)); save(); showThumbs(); } }); }, true); });
   this.value='';
 };
-$('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ S.bg=d; toast('Đã chọn ảnh nền'); }); };
-$('bClearImgs').onclick=function(){ S.userImgs=[]; S.bg=null; showThumbs(); toast('Đã bỏ ảnh riêng và ảnh nền'); };
+$('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ ensureUser().bg=d; save(); toast('Đã chọn ảnh nền cho bộ này'); }); };
+var delT=0;
+$('bClearImgs').onclick=function(){
+  var u=curUser(); if(!u) return;
+  if(Date.now()-delT>3000){ delT=Date.now(); toast('Bấm 🗑 lần nữa để bỏ bộ "'+u.name+'" khỏi danh sách'); return; }
+  S.sets=S.sets.filter(function(x){ return x!==u; }); S.cur='d:mix'; save(); showThumbs(); toast('Đã bỏ bộ "'+u.name+'". Muốn giữ, hãy lưu file bộ ảnh trước.');
+};
 // ---------- Bộ ảnh: lưu ra file để chia sẻ, mở file bạn gửi ----------
 var DL=null; // khi chạy trong Claude: dùng quyền tải file của Claude
 try{ if(window.claude && claude.use) claude.use('downloads').then(function(d){ DL=d; }).catch(function(){}); }catch(e){}
 $('bPackSave').onclick=function(){
-  if(!S.userImgs.length && !S.bg){ toast('Chưa có ảnh riêng để lưu'); return; }
-  var pack={app:'NhanhTayLeMat', v:1, imgs:S.userImgs, bg:S.bg||null};
-  var name='NhanhTay_BoAnh_'+S.userImgs.length+'anh.json';
+  var u=curUser(); if(!u || (!u.imgs.length && !u.bg)){ toast('Bộ này chưa có ảnh để lưu'); return; }
+  var pack={app:'NhanhTayLeMat', v:1, name:u.name, imgs:u.imgs, bg:u.bg||null};
+  var name='NhanhTay_'+(u.name.replace(/[^\wÀ-ỹ]+/g,'_').slice(0,30)||'BoAnh')+'_'+u.imgs.length+'anh.json';
   var blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
   var file=null; try{ file=new File([blob],name,{type:'application/json'}); }catch(e){}
   if(DL){
@@ -755,8 +820,9 @@ $('fPack').onchange=function(){
       var p=JSON.parse(fr.result);
       if(!p || p.app!=='NhanhTayLeMat' || !Array.isArray(p.imgs)) throw 0;
       var ok=p.imgs.filter(function(x){ return typeof x==='string' && /^data:image\/(webp|png|jpeg|gif);base64,/.test(x); });
-      S.userImgs=ok; if(typeof p.bg==='string' && /^data:image\//.test(p.bg)) S.bg=p.bg;
-      showThumbs(); toast('Đã mở bộ '+ok.length+' ảnh, bấm Chơi ván mới');
+      var nm=(typeof p.name==='string' && p.name.trim())? p.name.trim().slice(0,40) : (f.name.replace(/\.json$/i,'')||'Bộ ảnh bạn gửi');
+      var bgv=(typeof p.bg==='string' && /^data:image\//.test(p.bg))? p.bg : null;
+      newUserSet(nm, ok, bgv); save(); showThumbs(); toast('Đã thêm bộ "'+nm+'" ('+ok.length+' ảnh), bấm Chơi ván mới');
     }catch(e){ toast('File này không phải bộ ảnh của game'); }
   };
   fr.readAsText(f);
@@ -766,6 +832,24 @@ $('bApply').onclick=function(){
   S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; S.bub=$('sBub').value; save();
   $('mSet').classList.remove('show'); newGame();
 };
+
+// ---------- Phóng toàn màn hình ----------
+function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+function fsHelp(){
+  var ios=/iphone|ipod/i.test(navigator.userAgent);
+  $('howH').textContent='Phóng toàn màn hình';
+  $('howT').innerHTML = ios ? 'iPhone không cho phóng toàn màn hình trong Safari. Bấm <b>⭐</b> cài game ra màn hình chính, rồi mở từ biểu tượng để chơi toàn màn hình.'
+    : 'Chỗ này không cho phóng toàn màn hình. Hãy mở game bằng đường link riêng của game (không mở trong khung/app khác), hoặc nhấn <b>F11</b> trên máy tính.';
+  $('mHow').classList.add('show');
+}
+$('bFull').onclick=function(){
+  if(fsEl()){ var x=document.exitFullscreen||document.webkitExitFullscreen; if(x) x.call(document); return; }
+  var el=document.documentElement, rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!rq){ fsHelp(); return; }
+  try{ var r=rq.call(el); if(r && r.catch) r.catch(fsHelp); }catch(e){ fsHelp(); }
+};
+function onFs(){ var on=!!fsEl(); $('bFull').textContent=on?'🗗':'⛶'; $('bFull').title=on?'Thoát toàn màn hình':'Phóng toàn màn hình'; setTimeout(function(){ layout(); moveLogo(); },150); }
+document.addEventListener('fullscreenchange',onFs); document.addEventListener('webkitfullscreenchange',onFs);
 
 // ---------- Cài app ra màn hình chính (PWA) ----------
 var installEv=null, KI='ntlm_installed';
@@ -778,6 +862,7 @@ addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); install
 addEventListener('appinstalled', function(){ installEv=null; hideInstall(); });
 $('bInst').onclick=function(){
   if(installEv){ installEv.prompt(); installEv.userChoice.catch(function(){}); installEv=null; return; }
+  $('howH').textContent='Cài game ra màn hình chính';
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   $('howT').innerHTML = ios ? 'Trên iPhone/iPad (mở bằng Safari): bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) rồi chọn <b>Thêm vào MH chính</b>.'
     : 'Bấm menu <b>⋮</b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.';
