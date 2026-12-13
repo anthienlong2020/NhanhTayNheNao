@@ -1,4 +1,4 @@
-# Nhanh Tay Lẹ Mắt – game nối hình (bản web)
+# Nhanh tay Nhẹ não – game nối hình (bản web)
 
 Bản chơi thử: https://claude.ai/artifact/Hy3WTBWzAVV6HD8mD1KJEv (riêng tư của L)
 GitHub Pages (L tự bật): https://anthienlong2020.github.io/nhanh-tay-le-mat-web/

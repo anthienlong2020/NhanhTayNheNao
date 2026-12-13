@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nhanh Tay Lẹ Mắt</title>
+<title>Nhanh tay Nhẹ não</title>
 <meta name="claude:search" content="Game nối hình tìm cặp giống nhau trên bàn ô vuông, chạy trên trình duyệt và điện thoại. Người chơi chạm 2 ô cùng hình nối được bằng đường tối đa 2 lần rẽ để xóa, lộ dần ảnh nền phía dưới. Có gợi ý, xáo trộn, nhiều hình dạng bàn và cho tải ảnh riêng. Thể loại pair matching, tile connect.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -122,7 +122,9 @@
   #learn.on{opacity:1}
   #learn svg{width:46px;height:46px} #learn b{font-size:40px;line-height:1} #learn span{font-size:20px;font-weight:700}
   .cupid{display:flex;align-items:center;gap:10px;margin:8px auto;max-width:520px;text-align:left}
-  .cav{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#ffd6e5 70%);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 3px 8px #d6406a33}
+  .cav{flex:none;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#ffd6e5 75%);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 3px 8px #d6406a33;overflow:hidden}
+  .cav img{width:100%;height:100%;object-fit:cover}
+  #hCupid{cursor:pointer}
   .cb{background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;color:#14305a;box-shadow:0 3px 10px #1d6fc02a}
   .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0;text-align:center}
   .bdg{background:#2f86d614;border-radius:12px;padding:6px 4px;font-size:11px;opacity:.45} .bdg b{display:block;font-size:24px} .bdg.on{opacity:1;background:#ffe8a3}
@@ -170,7 +172,7 @@
 <body class="s-home">
 <div id="sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><i class="cl c5"></i></div>
 <div class="screen" id="home"><div class="hwrap">
-  <h1>⚡ Nhanh Tay Lẹ Mắt</h1><p class="sub">Chọn chế độ chơi</p>
+  <h1>⚡ Nhanh tay Nhẹ não</h1><p class="sub">Chọn chế độ chơi</p>
   <div class="cupid" id="hCupid"><span class="cav">👼</span><span class="cb" id="hCupidT"></span></div>
   <button class="pchip" id="profChip"></button>
   <div id="homeList"></div>
@@ -183,7 +185,7 @@
 <div id="app">
   <header>
     <button id="bHome" title="Về menu" aria-label="Về menu">🏠</button>
-    <h1>⚡ Nhanh Tay Lẹ Mắt</h1>
+    <h1>⚡ Nhanh tay Nhẹ não</h1>
     <span class="stat">⏱ <b id="time">0:00</b></span>
     <span class="stat">🧩 <b id="left">0</b></span>
     <span class="stat" id="stMis" hidden>❌ <b id="mis">0</b></span>
@@ -713,7 +715,7 @@ function giveFile(blob,name,text){
   var file=null; try{ file=new File([blob],name,{type:blob.type}); }catch(e){}
   function dl(){ var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000); toast('Đã lưu ảnh '+name+' (xem thư mục Tải về)'); }
   if(DL){ DL.save({filename:name,data:blob}).then(function(){ toast('Đã lưu ảnh'); }).catch(function(e){ toast(e && e.code==='declined'?'Đã hủy lưu':'Chỗ này không lưu được, hãy mở game bằng link riêng'); }); return; }
-  if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:T('Nhanh Tay Lẹ Mắt'),text:text}).catch(function(e){ if(!e||e.name!=='AbortError') dl(); }); return; }
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],title:T('Nhanh tay Nhẹ não'),text:text}).catch(function(e){ if(!e||e.name!=='AbortError') dl(); }); return; }
   dl();
 }
 function avImg(cb){ var av=(S.prof&&S.prof.av)||''; if(av.indexOf('data:')===0){ var i=new Image(); i.onload=function(){cb(i);}; i.onerror=function(){cb(null);}; i.src=av; } else cb(null); }
@@ -724,7 +726,7 @@ function makeCard(cb){
   function draw(){
     var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2a86dd'); g.addColorStop(1,'#8fd0ff'); x.fillStyle=g; x.fillRect(0,0,W,H);
     x.fillStyle='#ffffffd9'; [[130,300,120],[900,560,100],[170,1450,110],[880,1700,130]].forEach(function(c){ x.beginPath(); x.ellipse(c[0],c[1],c[2]*1.5,c[2]*.45,0,0,7); x.ellipse(c[0]-c[2]*.4,c[1]-c[2]*.3,c[2]*.6,c[2]*.5,0,0,7); x.ellipse(c[0]+c[2]*.3,c[1]-c[2]*.4,c[2]*.7,c[2]*.6,0,0,7); x.fill(); });
-    x.textAlign='center'; x.fillStyle='#ffb703'; x.font='bold 64px system-ui,sans-serif'; x.fillText(T('⚡ NHANH TAY LẸ MẮT'),W/2,110);
+    x.textAlign='center'; x.fillStyle='#ffb703'; x.font='bold 64px system-ui,sans-serif'; x.fillText(T('⚡ NHANH TAY NHẸ NÃO'),W/2,110);
     // người chơi
     var pr=S.prof||{}, nm=pr.name||'', py=185;
     if(nm||pr.av){ x.font='bold 50px system-ui,sans-serif'; var tw=nm? x.measureText(nm).width : 0, tot=84+(nm?20+tw:0), sx=(W-tot)/2;
@@ -758,7 +760,7 @@ $('bShare').onclick=function(){
   makeCard(function(blob){ if(!blob){ toast('Không tạo được ảnh'); return; }
     var url=''; try{ if(/^https?:/.test(location.protocol)) url=location.origin+location.pathname; }catch(e){}
     var tag=G.mode==='time'? 'Man'+G.seedKey : G.mode==='memory'? (G.ml.train?'Luyen'+G.ml.lv:'TriNho'+S.mLevel) : G.mode==='quake'? 'DongDat'+S.qLevel : 'CoDien';
-    giveFile(blob,'NhanhTay_'+tag+'_'+fmtTime(G.ms,true).replace(/[:.]/g,'-')+'.png',T('Mình vừa xong '+modeTitle()+' trong '+fmtTime(G.ms,true)+' ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không?')+' '+url); });
+    giveFile(blob,'NhanhTay_'+tag+'_'+fmtTime(G.ms,true).replace(/[:.]/g,'-')+'.png',T('Mình vừa xong '+modeTitle()+' trong '+fmtTime(G.ms,true)+' ở game Nhanh tay Nhẹ não! Bạn nhanh hơn không?')+' '+url); });
 };
 $('bNew').onclick=newGame;
 $('bAgain').onclick=function(){ $('mWin').classList.remove('show'); newGame(); };
@@ -835,7 +837,7 @@ $('bPackSave').onclick=function(){
     return;
   }
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    navigator.share({files:[file], title:'Bộ ảnh Nhanh Tay Lẹ Mắt', text:'Mở game, vào ⚙️ > Mở bộ ảnh để chơi với bộ ảnh này nhé!'}).then(function(){ toast('Đã gửi bộ ảnh'); }).catch(function(e){ if(!e || e.name!=='AbortError') download(); });
+    navigator.share({files:[file], title:'Bộ ảnh Nhanh tay Nhẹ não', text:'Mở game, vào ⚙️ > Mở bộ ảnh để chơi với bộ ảnh này nhé!'}).then(function(){ toast('Đã gửi bộ ảnh'); }).catch(function(e){ if(!e || e.name!=='AbortError') download(); });
     return;
   }
   download();
@@ -1085,21 +1087,29 @@ function learnTile(el){
   speak(ch,lang);
 }
 // ----- Cupid
+var CUPID_IMG='data:image/webp;base64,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';
+Array.prototype.forEach.call(document.querySelectorAll('.cav'),function(e){ e.innerHTML='<img alt="Baby Cupid" src="'+CUPID_IMG+'">'; });
 var CUPID_AUDIO={}; // sau này: {id:'data:audio/mp3;base64,...'} giọng Baby Cupid; có file thì dùng thay giọng máy
+var voiceMissing={};
 function cupidSay(id,text,el){
   if(el) el.textContent=text;
   if(!S.voice) return;
-  if(CUPID_AUDIO[id]){ try{ new Audio(CUPID_AUDIO[id]).play(); return; }catch(e){} }
-  speak(T(text), LANG==='en'?'en-US':'vi-VN');
+  function fallback(){ voiceMissing[id+LANG]=1; speak(T(text), LANG==='en'?'en-US':'vi-VN'); }
+  if(voiceMissing[id+LANG]){ fallback(); return; }
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel();
+    var a=new Audio(CUPID_AUDIO[id] || ('voice/'+id+(LANG==='en'?'_en':'')+'.mp3'));
+    a.onerror=fallback; var pr=a.play(); if(pr&&pr.catch) pr.catch(fallback); }catch(e){ fallback(); }
 }
 var GREET=['Xin chào! Mình là Baby Cupid. Hôm nay mình chơi chế độ nào nhỉ?','Thư giãn một chút nào, rồi mình thử thách trí nhớ nhé!','Chạm vào một chữ để nghe và học cách đọc nhé!','Mỗi ngày chơi một chút, bạn sẽ giỏi lên thấy rõ đó!'];
-function greetCupid(){ $('hCupidT').textContent=GREET[Math.floor(Math.random()*GREET.length)]; }
+var greetI=0;
+function greetCupid(){ greetI=Math.floor(Math.random()*GREET.length); $('hCupidT').textContent=GREET[greetI]; }
+$('hCupid').onclick=function(){ cupidSay('cu_greet'+(greetI+1),GREET[greetI],null); };
 var PRAISE=['Giỏi quá!','Tuyệt vời, bạn nhanh thật!','Chúc mừng bạn! Thử bài khó hơn nhé?','Hay lắm! Cupid thích lắm đó.'];
 // ----- Hướng dẫn lần đầu
 var TUT=[['Chạm 2 ô giống nhau. Đường nối giữa chúng được rẽ tối đa 2 lần.','👆🔗👆'],['Nối hết các cặp để lộ bức tranh ẩn bên dưới. Hết nước đi thì game tự xáo lại.','🖼️✨'],['Chơi với bộ chữ cái: chạm vào chữ để nghe đọc và xem cách đọc. Chơi càng nhiều, bạn càng biết nhiều chữ!','🔤🔊']];
 var tutI=0;
 function showTut(){ tutI=0; S.seenTut=true; save(); drawTut(); $('mTut').classList.add('show'); }
-function drawTut(){ $('tutSay').textContent=TUT[tutI][0]; $('tutImg').textContent=TUT[tutI][1]; $('tutNext').textContent=tutI<TUT.length-1?'Tiếp ▶':'Chơi thôi!'; speak(T(TUT[tutI][0]), LANG==='en'?'en-US':'vi-VN'); }
+function drawTut(){ $('tutSay').textContent=TUT[tutI][0]; $('tutImg').textContent=TUT[tutI][1]; $('tutNext').textContent=tutI<TUT.length-1?'Tiếp ▶':'Chơi thôi!'; cupidSay('cu_tut'+(tutI+1),TUT[tutI][0],null); }
 $('tutNext').onclick=function(){ if(tutI<TUT.length-1){ tutI++; drawTut(); } else $('mTut').classList.remove('show'); };
 $('hHow').onclick=showTut;
 // ----- Chuỗi ngày, huy hiệu
@@ -1127,9 +1137,9 @@ function drawBadges(){ var c=$('pBadges'); c.innerHTML=''; BADGES.forEach(functi
 function onWin(){
   ping('win'); updStreak();
   var cd=curDef&&curDef(); if(cd && cd.txt) S.learned[cd.id]=1;
-  var say=PRAISE[Math.floor(Math.random()*PRAISE.length)]; if(G.stars===3) say='Ba sao luôn! Trí nhớ siêu đẳng!';
+  var pi=Math.floor(Math.random()*PRAISE.length), say=PRAISE[pi], vid='cu_praise'+(pi+1); if(G.stars===3){ say='Ba sao luôn! Trí nhớ siêu đẳng!'; vid='cu_star3'; }
   var nw=checkBadges(); if(nw.length){ say+=' Huy hiệu mới: '+nw.map(function(b){ return b.ic+' '+b.n; }).join(', '); setTimeout(function(){ ping('badge'); },900); }
-  cupidSay('praise',say,$('wSay'));
+  cupidSay(vid,say,$('wSay'));
 }
 // ----- Công tắc âm thanh
 function drawSnd(){ $('bSnd').textContent=S.snd?'🔊':'🔇'; $('hSnd').textContent=S.snd?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt'; $('sSnd').value=S.snd?'1':'0'; $('sVoice').value=S.voice?'1':'0'; }
@@ -1164,7 +1174,7 @@ var I18N_E={
 'Chữ Khmer (Campuchia)':'Khmer alphabet (Cambodia)',
 'Chữ Nôm (Việt cổ)':'Nom script (old Vietnamese)',
 'Chữ Hán (Trung Quốc)':'Chinese characters (Hanzi)',
-'Nhanh Tay Lẹ Mắt':'Quick Hands, Sharp Eyes','NHANH TAY LẸ MẮT':'QUICK HANDS, SHARP EYES',
+'Nhanh tay Nhẹ não':'Quick Hands, Light Brain','NHANH TAY NHẸ NÃO':'QUICK HANDS, LIGHT BRAIN',
 'Hồ sơ người chơi':'Player profile','Đặt biệt danh của bạn':'Set your nickname','Dùng ảnh của bạn':'Use your own picture','Biệt danh (hiện trên ảnh khoe)':'Nickname (shown on your share picture)','Ví dụ: LongOK':'Example: LongOK','Đã lưu hồ sơ':'Profile saved',
 'Luyện trí nhớ (từ dễ đến khó':'Memory training (easy to hard','Thử thách (khó hơn, khoe được':'Challenge (harder, show it off',
 'Luyện dần từ 2 cặp đến 50 cặp. Qua bài này mới mở bài sau. Không đoán sai thì được 3 sao ★.':'Train step by step from 2 pairs up to 50. Clear a lesson to unlock the next. No wrong guesses earns 3 stars ★.',
@@ -1219,7 +1229,7 @@ var I18N_P=[
 [/Luyện (\d+)\/(\d+) bài · thử thách (\d+)\/(\d+)/g,'Training $1/$2 · challenge $3/$4'],
 [/Luyện trí nhớ – bài (\d+)/g,'Memory training – lesson $1'],[/Bài (\d+)/g,'Lesson $1'],[/bài (\d+)/g,'lesson $1'],
 [/Sao: /g,'Stars: '],[/🔓 Đã mở khóa bài (\d+)/g,'🔓 Lesson $1 unlocked'],[/Bạn đã qua hết (\d+) bài luyện trí nhớ!/g,'You cleared all $1 memory training lessons!'],
-[/Kỷ lục mới!/g,'New record!'],[/Mình vừa xong (.+?) trong (\S+) ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không\?/g,'I just finished $1 in $2 in the game Quick Hands, Sharp Eyes! Can you beat me?'],
+[/Kỷ lục mới!/g,'New record!'],[/Mình vừa xong (.+?) trong (\S+) ở game Nhanh tay Nhẹ não! Bạn nhanh hơn không\?/g,'I just finished $1 in $2 in the game Quick Hands, Light Brain! Can you beat me?'],
 [/Hoàn thành cấp (\d+) để mở cấp này/g,'Clear level $1 to unlock this one'],[/Hoàn thành cấp (\d+) để mở/g,'Clear level $1 to unlock'],
 [/Đã chơi (\d+)\/(\d+) màn/g,'Played $1/$2 levels'],[/Đã qua (\d+)\/(\d+) cấp/g,'Cleared $1/$2 levels'],[/Đã chơi (\d+) màn/g,'Played $1 levels'],
 [/Bàn hiện tại: /g,'Current board: '],[/\(đổi trong ⚙️ ở góc trên\)/g,'(change it with ⚙️ at the top)'],
@@ -1240,7 +1250,7 @@ var I18N_P=[
 [/Đã lưu file (.*) \(xem trong thư mục Tải về\)/g,'Saved file $1 (see your Downloads folder)'],[/Đã lưu file /g,'Saved file '],[/Đã lưu ảnh /g,'Saved picture '],
 [/\((\d+) hình\)/g,'($1 pics)'],[/\((\d+) ảnh\)/g,'($1 images)'],[/(\d+) ảnh → (\d+) ô\./g,'$1 images → $2 tiles.'],[/Bộ ảnh (\d+)/g,'Image set $1'],
 [/Bạn nhanh hơn không\? Chơi màn #(\d+) nhé!/g,'Can you beat me? Play level #$1!'],
-[/Mình xong màn #(\d+) trong (\S+) ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không\?/g,'I finished level #$1 in $2 in the game Quick Hands, Sharp Eyes! Can you beat me?']
+[/Mình xong màn #(\d+) trong (\S+) ở game Nhanh tay Nhẹ não! Bạn nhanh hơn không\?/g,'I finished level #$1 in $2 in the game Quick Hands, Light Brain! Can you beat me?']
 ];
 function T(s){
   if(LANG!=='en' || !s) return s;
@@ -1283,7 +1293,7 @@ var i18nObs=new MutationObserver(function(list){
 });
 function i18nApply(){
   i18nBusy=true; try{ i18nNode(document.body); i18nNode(document.head.querySelector('title')); }finally{ i18nObs.takeRecords(); i18nBusy=false; }
-  document.documentElement.lang=LANG; document.title=LANG==='en'?'Quick Hands, Sharp Eyes – matching game':'Nhanh Tay Lẹ Mắt';
+  document.documentElement.lang=LANG; document.title=LANG==='en'?'Quick Hands, Light Brain – matching game':'Nhanh tay Nhẹ não';
   var lb=LANG==='en'?'🌐 Tiếng Việt':'🌐 English'; var h=$('hLang'); if(h) h.textContent=lb; var b=$('bLang'); if(b) b.textContent=LANG==='en'?'VI':'EN';
 }
 function setLang(l){ LANG=l; try{ localStorage.setItem('ntlm_lang',l); }catch(e){} i18nApply(); if(G && G.phase==='peek') setBanner(G.ml.peek); }
