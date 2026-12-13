@@ -1091,19 +1091,22 @@ var CUPID_IMG='data:image/webp;base64,UklGRuoiAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAAQU
 Array.prototype.forEach.call(document.querySelectorAll('.cav'),function(e){ e.innerHTML='<img alt="Baby Cupid" src="'+CUPID_IMG+'">'; });
 var CUPID_AUDIO={}; // sau này: {id:'data:audio/mp3;base64,...'} giọng Baby Cupid; có file thì dùng thay giọng máy
 var voiceMissing={};
+var curAud=null;
+function cupidBusy(){ return !!(curAud && !curAud.paused && !curAud.ended) || ('speechSynthesis' in window && speechSynthesis.speaking); }
 function cupidSay(id,text,el){
   if(el) el.textContent=text;
   if(!S.voice) return;
+  if(curAud){ try{curAud.pause();}catch(e){} curAud=null; }
   function fallback(){ voiceMissing[id+LANG]=1; speak(T(text), LANG==='en'?'en-US':'vi-VN'); }
   if(voiceMissing[id+LANG]){ fallback(); return; }
   try{ if('speechSynthesis' in window) speechSynthesis.cancel();
     var a=new Audio(CUPID_AUDIO[id] || ('voice/'+id+(LANG==='en'?'_en':'')+'.mp3'));
-    a.onerror=fallback; var pr=a.play(); if(pr&&pr.catch) pr.catch(fallback); }catch(e){ fallback(); }
+    curAud=a; a.onerror=fallback; var pr=a.play(); if(pr&&pr.catch) pr.catch(fallback); }catch(e){ fallback(); }
 }
 var GREET=['Xin chào! Mình là Baby Cupid. Hôm nay mình chơi chế độ nào nhỉ?','Thư giãn một chút nào, rồi mình thử thách trí nhớ nhé!','Chạm vào một chữ để nghe và học cách đọc nhé!','Mỗi ngày chơi một chút, bạn sẽ giỏi lên thấy rõ đó!'];
 var greetI=0;
 function greetCupid(){ greetI=Math.floor(Math.random()*GREET.length); $('hCupidT').textContent=GREET[greetI]; }
-$('hCupid').onclick=function(){ cupidSay('cu_greet'+(greetI+1),GREET[greetI],null); };
+$('hCupid').onclick=function(){ if(cupidBusy()) return; cupidSay('cu_greet'+(greetI+1),GREET[greetI],null); };
 var PRAISE=['Giỏi quá!','Tuyệt vời, bạn nhanh thật!','Chúc mừng bạn! Thử bài khó hơn nhé?','Hay lắm! Cupid thích lắm đó.'];
 // ----- Hướng dẫn lần đầu
 var TUT=[['Chạm 2 ô giống nhau. Đường nối giữa chúng được rẽ tối đa 2 lần.','👆🔗👆'],['Nối hết các cặp để lộ bức tranh ẩn bên dưới. Hết nước đi thì game tự xáo lại.','🖼️✨'],['Chơi với bộ chữ cái: chạm vào chữ để nghe đọc và xem cách đọc. Chơi càng nhiều, bạn càng biết nhiều chữ!','🔤🔊']];
