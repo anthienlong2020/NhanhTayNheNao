@@ -334,7 +334,42 @@
     return false;
   }
 
+
+  // ---------- Chế độ Động đất: dồn các ô còn lại về một phía ----------
+  // dir: 'left' | 'right' | 'up' | 'down' | 'out' (từ trong ra ngoài) | 'in' (từ ngoài vào tâm)
+  // Sửa board tại chỗ. Trả về danh sách {from:[r,c], to:[r,c]} cho các ô đã đổi chỗ.
+  function settle(board, mask, dir) {
+    var rows = board.length, cols = board[0].length, ids = [], r, c;
+    for (r = 0; r < rows; r++) { ids.push([]); for (c = 0; c < cols; c++) ids[r].push(board[r][c] === null ? -1 : r * cols + c); }
+    // cells: các ô thuộc hình theo thứ tự; towardStart: dồn về đầu dãy
+    function compact(cells, towardStart) {
+      var items = [];
+      cells.forEach(function (p) { if (board[p[0]][p[1]] !== null) items.push([board[p[0]][p[1]], ids[p[0]][p[1]]]); });
+      cells.forEach(function (p) { board[p[0]][p[1]] = null; ids[p[0]][p[1]] = -1; });
+      var off = towardStart ? 0 : cells.length - items.length;
+      items.forEach(function (it, i) { var p = cells[off + i]; board[p[0]][p[1]] = it[0]; ids[p[0]][p[1]] = it[1]; });
+    }
+    function rowCells(rr, c0, c1) { var a = []; for (var cc = c0; cc <= c1; cc++) if (mask[rr][cc]) a.push([rr, cc]); return a; }
+    function colCells(cc, r0, r1) { var a = []; for (var rr = r0; rr <= r1; rr++) if (mask[rr][cc]) a.push([rr, cc]); return a; }
+    var midC = Math.floor((cols - 1) / 2), midR = Math.floor((rows - 1) / 2);
+    if (dir === 'left' || dir === 'right') { for (r = 0; r < rows; r++) compact(rowCells(r, 0, cols - 1), dir === 'left'); }
+    else if (dir === 'up' || dir === 'down') { for (c = 0; c < cols; c++) compact(colCells(c, 0, rows - 1), dir === 'up'); }
+    else if (dir === 'out' || dir === 'in') {
+      var out = dir === 'out';
+      for (r = 0; r < rows; r++) { compact(rowCells(r, 0, midC), out); compact(rowCells(r, midC + 1, cols - 1), !out); }
+      for (c = 0; c < cols; c++) { compact(colCells(c, 0, midR), out); compact(colCells(c, midR + 1, rows - 1), !out); }
+    }
+    var moves = [];
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      var id = ids[r][c];
+      if (id >= 0 && id !== r * cols + c) moves.push({ from: [Math.floor(id / cols), id % cols], to: [r, c] });
+    }
+    return moves;
+  }
+  var QUAKE_DIRS = ['left', 'right', 'down', 'up', 'out', 'in'];
+
   return {
+    settle: settle, QUAKE_DIRS: QUAKE_DIRS,
     makeRng: makeRng, shuffleArr: shuffleArr,
     makeMask: makeMask, countMask: countMask,
     findPath: findPath, reachableEmpty: reachableEmpty, canMatch: canMatch, removePair: removePair,

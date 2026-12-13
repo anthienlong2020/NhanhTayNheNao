@@ -58,6 +58,23 @@ b=[[2,2,2,2],[2,0,1,2],[2,1,0,2],[2,2,2,2]].map(r=>r.map(v=>v===2?3:v));
 // 11. hieu nang
 let t=Date.now(); for(let i=0;i<5;i++) L.generateBoard({rows:12,cols:10,numTypes:20,seed:i}); 
 console.log('gen 12x10 x5 ms', Date.now()-t);
+// 13. settle (Động đất)
+{ const rng=L.makeRng(5); let bad=0;
+  for(const shape of L.SHAPES) for(const dir of ['left','right','up','down','out','in']) for(let k=0;k<8;k++){
+    const g=L.generateBoard({rows:8,cols:6,shape,numTypes:10,seed:k+3});
+    // xóa ngẫu nhiên vài cặp để có chỗ trống
+    const b=g.board; const cells=[]; b.forEach((row,r)=>row.forEach((v,c)=>{ if(v!==null) cells.push([r,c]); }));
+    L.shuffleArr(cells,rng); for(let i=0;i<20;i++){ b[cells[i][0]][cells[i][1]]=null; }
+    const before=b.flat().filter(v=>v!==null).sort().join(',');
+    const copy=b.map(r=>r.slice());
+    const moves=L.settle(b,g.mask,dir);
+    const after=b.flat().filter(v=>v!==null).sort().join(',');
+    if(before!==after) bad++;                       // không mất/đổi ô
+    b.forEach((row,r)=>row.forEach((v,c)=>{ if(v!==null && !g.mask[r][c]) bad++; })); // chỉ ô thuộc hình
+    moves.forEach(m=>{ if(copy[m.from[0]][m.from[1]]!==b[m.to[0]][m.to[1]]) bad++; }); // moves đúng ô
+    const again=L.settle(b.map(r=>r.slice()),g.mask,dir); if(again.length && (dir==='left'||dir==='right'||dir==='up'||dir==='down')) bad++; // ổn định
+  }
+  console.log(bad?'FAIL settle '+bad:'settle ok'); if(bad) fail++; }
 console.log(fail? fail+' FAILED':'ALL PASS');
 // 12. doi chieu reachableEmpty voi findPath
 { const rng=L.makeRng(42); let bad=0;
