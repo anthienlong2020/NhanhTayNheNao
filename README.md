@@ -1,7 +1,7 @@
 # Nhanh tay Nhẹ não – game nối hình (bản web)
 
 Bản chơi thử: https://claude.ai/artifact/Hy3WTBWzAVV6HD8mD1KJEv (riêng tư của L)
-GitHub Pages (L tự bật): https://anthienlong2020.github.io/nhanh-tay-le-mat-web/
+GitHub Pages (L tự bật): https://anthienlong2020.github.io/NhanhTayNheNao/
 
 ## Cấu trúc
 - `index.html` – BẢN CHẠY, 1 file, không cần mạng.

@@ -16,6 +16,6 @@
  ],
  "prefer_related_applications": false,
  "related_applications": [
-  {"platform": "webapp", "url": "https://anthienlong2020.github.io/nhanh-tay-le-mat-web/manifest.webmanifest"}
+  {"platform": "webapp", "url": "https://anthienlong2020.github.io/NhanhTayNheNao/manifest.webmanifest"}
  ]
 }
