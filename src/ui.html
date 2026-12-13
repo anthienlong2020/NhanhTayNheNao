@@ -112,7 +112,7 @@
 <div class="screen" id="home"><div class="hwrap">
   <h1>⚡ Nhanh Tay Lẹ Mắt</h1><p class="sub">Chọn chế độ chơi</p>
   <div id="homeList"></div>
-  <div class="hbtns"><button id="hSet">⚙️ Cài đặt chung</button><button id="hFull">⛶ Toàn màn hình</button><button id="bInst2" hidden>⭐ Cài app</button></div>
+  <div class="hbtns"><button id="hSet">⚙️ Cài đặt chung</button><button id="hFull">⛶ Toàn màn hình</button><button id="hLang">🌐 English</button><button id="bInst2" hidden>⭐ Cài app</button></div>
 </div></div>
 <div class="screen" id="lvScreen">
   <div class="lvtop"><button id="lvBack">←</button><h2 id="lvTitle"></h2><button id="lvSet">⚙️</button></div>
@@ -131,6 +131,7 @@
     <button id="bNew" class="pri">▶ Ván mới</button>
     <button id="bFull" title="Phóng toàn màn hình" aria-label="Phóng toàn màn hình">⛶</button>
     <button id="bSet">⚙️</button>
+    <button id="bLang" title="Language / Ngôn ngữ" aria-label="Language">EN</button>
     <button id="bInst" title="Cài app ra màn hình chính" aria-label="Cài app ra màn hình chính" hidden>⭐</button>
   </header>
   <div id="stage">
@@ -608,7 +609,7 @@ function makeCard(cb){
   function draw(){
     var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1d2340'); g.addColorStop(1,'#34407a'); x.fillStyle=g; x.fillRect(0,0,W,H);
     x.textAlign='center'; x.fillStyle='#ffb703'; x.font='bold 64px system-ui,sans-serif'; x.fillText('⚡ NHANH TAY LẸ MẮT',W/2,120);
-    x.fillStyle='#fff'; x.font='600 44px system-ui,sans-serif'; x.fillText('Vượt lên chính mình · Màn #'+G.seedKey,W/2,196);
+    x.fillStyle='#fff'; x.font='600 44px system-ui,sans-serif'; x.fillText(T('Vượt lên chính mình · Màn #'+G.seedKey),W/2,196);
     var bw=720,bh=1080,bx=(W-bw)/2,by=250;
     x.save(); rr(bx,by,bw,bh,36); x.clip();
     var sc=Math.max(bw/im.width,bh/im.height), sw=bw/sc, sh=bh/sc; x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,bx,by,bw,bh); x.restore();
@@ -616,9 +617,9 @@ function makeCard(cb){
     if(lg.complete && lg.naturalWidth){ x.save(); x.beginPath(); x.arc(bx+bw-84,by+bh-84,64,0,7); x.clip(); x.drawImage(lg,bx+bw-148,by+bh-148,128,128); x.restore(); }
     x.fillStyle='#fff'; x.font='bold 190px system-ui,sans-serif'; x.fillText(fmtTime(G.ms,true),W/2,1530);
     x.font='bold 56px system-ui,sans-serif'; x.fillStyle=G.newBest?'#ffd166':'#cfd6ff';
-    x.fillText(G.newBest? '🏅 Kỷ lục mới của mình!' : 'Lần chơi thứ '+G.plays+' · kỷ lục '+fmtTime((S.rec['t'+G.seedKey]||{}).best||G.ms,true),W/2,1620);
+    x.fillText(T(G.newBest? '🏅 Kỷ lục mới của mình!' : 'Lần chơi thứ '+G.plays+' · kỷ lục '+fmtTime((S.rec['t'+G.seedKey]||{}).best||G.ms,true)),W/2,1620);
     var url=''; try{ if(/^https?:/.test(location.protocol)) url=location.origin+location.pathname; }catch(e){}
-    x.fillStyle='#fff'; x.font='600 42px system-ui,sans-serif'; x.fillText('Bạn nhanh hơn không? Chơi màn #'+G.seedKey+' nhé!',W/2,1740);
+    x.fillStyle='#fff'; x.font='600 42px system-ui,sans-serif'; x.fillText(T('Bạn nhanh hơn không? Chơi màn #'+G.seedKey+' nhé!'),W/2,1740);
     if(url){ x.font='500 38px system-ui,sans-serif'; x.fillStyle='#9fb0ea'; x.fillText(url,W/2,1810); }
     cv.toBlob(function(b){ cb(b); },'image/png');
   }
@@ -630,7 +631,7 @@ $('bShare').onclick=function(){
   if(!G || G.mode!=='time' || !G.end) return;
   makeCard(function(blob){ if(!blob){ toast('Không tạo được ảnh'); return; }
     var url=''; try{ if(/^https?:/.test(location.protocol)) url=location.origin+location.pathname; }catch(e){}
-    giveFile(blob,'NhanhTay_Man'+G.seedKey+'_'+fmtTime(G.ms,true).replace(/[:.]/g,'-')+'.png','Mình xong màn #'+G.seedKey+' trong '+fmtTime(G.ms,true)+' ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không? '+url); });
+    giveFile(blob,'NhanhTay_Man'+G.seedKey+'_'+fmtTime(G.ms,true).replace(/[:.]/g,'-')+'.png',T('Mình xong màn #'+G.seedKey+' trong '+fmtTime(G.ms,true)+' ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không?')+' '+url); });
 };
 $('bNew').onclick=newGame;
 $('bAgain').onclick=function(){ $('mWin').classList.remove('show'); newGame(); };
@@ -745,8 +746,8 @@ function fsEl(){ return document.fullscreenElement||document.webkitFullscreenEle
 function fsHelp(){
   var ios=/iphone|ipod/i.test(navigator.userAgent);
   $('howH').textContent='Phóng toàn màn hình';
-  $('howT').innerHTML = ios ? 'iPhone không cho phóng toàn màn hình trong Safari. Bấm <b>⭐</b> cài game ra màn hình chính, rồi mở từ biểu tượng để chơi toàn màn hình.'
-    : 'Chỗ này không cho phóng toàn màn hình. Hãy mở game bằng đường link riêng của game (không mở trong khung/app khác), hoặc nhấn <b>F11</b> trên máy tính.';
+  $('howT').innerHTML = T(ios ? 'iPhone không cho phóng toàn màn hình trong Safari. Bấm <b>⭐</b> cài game ra màn hình chính, rồi mở từ biểu tượng để chơi toàn màn hình.'
+    : 'Chỗ này không cho phóng toàn màn hình. Hãy mở game bằng đường link riêng của game (không mở trong khung/app khác), hoặc nhấn <b>F11</b> trên máy tính.');
   $('mHow').classList.add('show');
 }
 function toggleFs(){
@@ -773,8 +774,8 @@ $('bInst').onclick=function(){
   if(installEv){ installEv.prompt(); installEv.userChoice.catch(function(){}); installEv=null; return; }
   $('howH').textContent='Cài game ra màn hình chính';
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  $('howT').innerHTML = ios ? 'Trên iPhone/iPad (mở bằng Safari): bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) rồi chọn <b>Thêm vào MH chính</b>.'
-    : 'Bấm menu <b>⋮</b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.';
+  $('howT').innerHTML = T(ios ? 'Trên iPhone/iPad (mở bằng Safari): bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) rồi chọn <b>Thêm vào MH chính</b>.'
+    : 'Bấm menu <b>⋮</b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.');
   $('mHow').classList.add('show');
 };
 $('bHowX').onclick=function(){ $('mHow').classList.remove('show'); };
@@ -889,6 +890,122 @@ $('bHome').onclick=function(){ showLevels(G? G.mode : 'std'); };
 $('lvBack').onclick=showHome;
 $('lvSet').onclick=function(){ openSettings(lvMode==='quake', false); };
 $('hSet').onclick=function(){ openSettings(false,false); };
+// ---------- Ngôn ngữ TV / EN ----------
+var LANG='vi'; try{ LANG=localStorage.getItem('ntlm_lang')==='en'?'en':'vi'; }catch(e){}
+var I18N_E={
+'Chọn chế độ chơi':'Choose a game mode','Cài đặt chung':'General settings','Toàn màn hình':'Fullscreen','Thoát toàn màn hình':'Exit fullscreen','Cài app':'Install app',
+'Về menu':'Back to menu','Gợi ý':'Hint','Xáo':'Shuffle','Ván mới':'New game','Phóng toàn màn hình':'Go fullscreen','Cài app ra màn hình chính':'Add to home screen',
+'Sẵn sàng':'Ready','Cài đặt ván chơi':'Game settings','Nhìn lén':'Peek',
+'Kích thước bàn Động đất (hàng × cột)':'Earthquake board size (rows × columns)','Hình dạng bàn Động đất':'Earthquake board shape',
+'6 × 4 (dễ)':'6 × 4 (easy)','12 × 10 (khó)':'12 × 10 (hard)','14 × 12 (rất khó)':'14 × 12 (very hard)',
+'Chữ nhật':'Rectangle','Kim tự tháp':'Pyramid','Kim cương':'Diamond','Hình tròn':'Circle','Trái tim':'Heart','Ngôi sao':'Star',
+'Bộ ảnh':'Image set','Tên bộ ảnh':'Set name','Thêm ảnh vào bộ (chọn nhiều ảnh, mỗi ảnh thành 1 cặp)':'Add images to the set (pick several; each image becomes a pair)',
+'Khi ít ảnh hơn số cặp trên bàn':'When there are fewer images than pairs','Lặp lại ảnh của bạn':'Repeat your images','Bù thêm hình mặc định':'Fill in with default pictures',
+'Ảnh nền ẩn dưới bàn (lộ dần khi xóa)':'Hidden background picture (revealed as you clear)',
+'Bỏ trống: dùng ảnh nền tự vẽ. Mỗi bộ ảnh có ảnh nền riêng.':'Leave empty to use the built-in background. Each set has its own background.',
+'Kiểu bong bóng':'Bubble style','Bong bóng màu':'Colored bubbles','Bong bóng trong suốt (thấy nền game)':'Clear bubbles (see the game background)','Màu bong bóng':'Bubble color',
+'Mỗi hình một màu (dễ hơn)':'One color per picture (easier)','Cùng một màu (khó hơn)':'Same color for all (harder)',
+'Bộ ảnh (gửi bạn bè cùng chơi)':'Image set (share with friends)','Lưu / gửi bộ ảnh':'Save / send set','Mở bộ ảnh':'Open set',
+'Lưu thành 1 file (ảnh + ảnh nền). Bạn bè bấm "Mở bộ ảnh" chọn file đó là chơi được.':'Saved as one file (images + background). Friends tap "Open set" and pick that file to play.',
+'Bỏ bộ này':'Remove this set','Đóng':'Close','Lưu':'Save','Lưu và chơi lại':'Save and restart','Hoàn thành!':'Done!','Ảnh khoe':'Share picture','Xếp hạng':'Leaderboard',
+'Xem ảnh nền':'View background','Chơi lại':'Play again','Tiếp':'Next','Cài game ra màn hình chính':'Add the game to your home screen','Đã hiểu':'Got it',
+'Cổ điển':'Classic','Động đất':'Earthquake','Trí nhớ điên rồ':'Crazy Memory','Vượt lên chính mình':'Beat Yourself',
+'Nối 2 hình giống nhau bằng đường tối đa 2 lần rẽ.':'Connect 2 matching pictures with a path of at most 2 turns.',
+'Mỗi lần xóa cặp, các ô còn lại dồn về một phía. Qua cấp để mở cấp mới.':'Every time you clear a pair, the remaining tiles slide to one side. Clear a level to unlock the next.',
+'Xem hình vài giây rồi úp xuống. Nhớ vị trí để lật đúng cặp.':'Look at the pictures for a few seconds, then they flip face down. Remember where they are to match pairs.',
+'Cùng một màn, chơi nhiều lần để phá kỷ lục của chính bạn rồi khoe lên MXH.':'Same level, play again and again to beat your own record, then show it off on social media.',
+'Chưa chơi màn nào':'No levels played yet',
+'Nhập môn':'Beginner','Dễ':'Easy','Vừa':'Medium','Khó':'Hard','Rất khó':'Very hard','Siêu khó':'Extreme','Rất dễ':'Very easy','Điên':'Crazy','Ác mộng':'Nightmare','Nghỉ chơi':'Give up',
+'Dồn sang trái':'Slide left','Dồn sang phải':'Slide right','Dồn từ trên xuống':'Slide down','Dồn từ dưới lên':'Slide up','Dồn từ trong ra ngoài':'Slide outward','Dồn từ ngoài vào tâm':'Slide to center','Ngẫu nhiên mỗi lượt':'Random each turn',
+'Menu':'Menu','Tổng hợp (mặc định)':'Mixed (default)','Trái cây & rau củ':'Fruit & veggies','Con vật':'Animals','Đồ vật & thể thao':'Objects & sports',
+'Bộ mặc định của game':'Game default sets','Bộ ảnh của bạn':'Your image sets','Tạo bộ ảnh mới':'Create new image set','Bộ ảnh của tôi':'My image set','Bộ ảnh bạn gửi':'Shared image set',
+'Bảng kết quả (thời gian tốt nhất)':'Results (best times)','Các màn đã chơi':'Levels played','Màn ngẫu nhiên':'Random level','Chơi mã này':'Play this code',
+'Nhập mã màn của bạn bè...':"Enter a friend's level code...",'Hãy nhập mã màn':'Enter a level code',
+'Ai nhập cùng mã sẽ chơi đúng cùng một bàn 12×8. Đồng hồ chạy từ lần chạm đầu tiên.':'Anyone who enters the same code plays the exact same 12×8 board. The clock starts on your first tap.',
+'Không nối được (quá 2 lần rẽ)':"Can't connect (more than 2 turns)",'Hết nước đi, tự xáo lại!':'No moves left, reshuffling!','Đã xáo lại':'Reshuffled','Hết lượt gợi ý':'No hints left','Hết lượt nhìn lén':'No peeks left',
+'Bộ nhớ trình duyệt đầy, ảnh sẽ không được lưu lại.':'Browser storage is full; images will not be saved.','Đã lưu cài đặt':'Settings saved','Đã lưu ảnh':'Picture saved','Đã hủy lưu':'Save cancelled',
+'Chỗ này không lưu được, hãy mở game bằng link riêng':'Saving does not work here; open the game with its own link','Chỗ này không lưu được file, hãy mở game bằng link GitHub':'Saving does not work here; open the game from its GitHub link',
+'Không tạo được ảnh':'Could not create the picture','Đã chọn ảnh nền cho bộ này':'Background picture set for this image set','Bộ này chưa có ảnh để lưu':'This set has no images to save yet','Đã gửi bộ ảnh':'Image set sent',
+'File này không phải bộ ảnh của game':"This file isn't a game image set",'Đã xóa nền đen ở ảnh cũ':'Removed the black background from old images',
+'Bộ mặc định: không cần tải ảnh. Muốn dùng ảnh riêng, chọn "Tạo bộ ảnh mới".':'Default sets need no uploads. To use your own pictures, choose "Create new image set".',
+'Bộ này chưa có ảnh: chọn ảnh ở trên để thêm.':'This set has no images yet: pick images above to add them.',
+'Chỗ này không cho phóng toàn màn hình. Hãy mở game bằng đường link riêng của game (không mở trong khung/app khác), hoặc nhấn <b>F11</b> trên máy tính.':'Fullscreen is not allowed here. Open the game with its own link (not inside another frame or app), or press <b>F11</b> on a computer.',
+'iPhone không cho phóng toàn màn hình trong Safari. Bấm <b>⭐</b> cài game ra màn hình chính, rồi mở từ biểu tượng để chơi toàn màn hình.':'iPhone does not allow fullscreen in Safari. Tap <b>⭐</b> to add the game to your home screen, then open it from the icon to play fullscreen.',
+'Trên iPhone/iPad (mở bằng Safari): bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) rồi chọn <b>Thêm vào MH chính</b>.':'On iPhone/iPad (open in Safari): tap the <b>Share</b> button (square with an arrow) then choose <b>Add to Home Screen</b>.',
+'Bấm menu <b>⋮</b> của trình duyệt rồi chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.':'Tap the browser menu <b>⋮</b> then choose <b>Install app</b> or <b>Add to Home screen</b>.'
+};
+var I18N_SH={'chữ nhật':'rectangle','kim tự tháp':'pyramid','kim cương':'diamond','tròn':'round','tim':'heart','sao':'star'};
+var I18N_DIR={'sang trái':'left','sang phải':'right','xuống dưới':'down','lên trên':'up','ra ngoài':'outward','vào tâm':'to center'};
+var I18N_P=[
+[/Hoàn thành cấp (\d+) để mở cấp này/g,'Clear level $1 to unlock this one'],[/Hoàn thành cấp (\d+) để mở/g,'Clear level $1 to unlock'],
+[/Đã chơi (\d+)\/(\d+) màn/g,'Played $1/$2 levels'],[/Đã qua (\d+)\/(\d+) cấp/g,'Cleared $1/$2 levels'],[/Đã chơi (\d+) màn/g,'Played $1 levels'],
+[/Bàn hiện tại: /g,'Current board: '],[/\(đổi trong ⚙️ ở góc trên\)/g,'(change it with ⚙️ at the top)'],
+[/· (chữ nhật|kim tự tháp|kim cương|tròn|tim|sao)/g,function(m,a){return '· '+I18N_SH[a];}],
+[/(\d+) cặp · xem (\d+)s/g,'$1 pairs · peek $2s'],[/ · tráo vị trí/g,' · swaps tiles'],
+[/📅 Màn hôm nay/g,"📅 Today's level"],[/ · kỷ lục /g,' · record '],[/Màn #/g,'Level #'],[/(\d+) lần chơi/g,'$1 plays'],
+[/Tốt nhất: /g,'Best: '],[/Kỷ lục: /g,'Record: '],[/Kỷ lục mới của mình!/g,'New personal record!'],[/kỷ lục /g,'record '],
+[/Cấp tiếp/g,'Next level'],[/Màn tiếp/g,'Next level'],[/Cấp (\d+)/g,'Level $1'],[/cấp (\d+)/g,'level $1'],
+[/Động đất cấp (\d+)/g,'Earthquake level $1'],[/Trí nhớ điên rồ – cấp/g,'Crazy Memory – level'],[/Vượt lên chính mình/g,'Beat Yourself'],[/Cổ điển/g,'Classic'],
+[/Thời gian: /g,'Time: '],[/Xáo: (\d+) lần/g,'Shuffles: $1'],[/Đoán sai: (\d+) lần/g,'Wrong guesses: $1'],
+[/🔓 Đã mở khóa cấp (\d+)/g,'🔓 Level $1 unlocked'],[/Bạn đã qua hết (\d+) cấp Động đất!/g,'You cleared all $1 Earthquake levels!'],[/MỚI!/g,'NEW!'],
+[/Lần chơi thứ (\d+) · gần đây: /g,'Play #$1 · recent: '],[/Lần chơi thứ (\d+)/g,'Play #$1'],
+[/Nhớ vị trí các hình! Còn (\d+) giây/g,'Remember the positions! $1 s left'],
+[/Động đất! Dồn (\S+) (sang trái|sang phải|xuống dưới|lên trên|ra ngoài|vào tâm)/g,function(m,e,d){return 'Earthquake! Sliding '+e+' '+I18N_DIR[d];}],
+[/Bấm 🗑 lần nữa để bỏ bộ "(.*)" khỏi danh sách/g,'Tap 🗑 again to remove set "$1" from the list'],
+[/Đã bỏ bộ "(.*)"\. Muốn giữ, hãy lưu file bộ ảnh trước\./g,'Removed set "$1". To keep it, save the set file first.'],
+[/Đã thêm bộ "(.*)" \((\d+) ảnh\), bấm Chơi ván mới/g,'Added set "$1" ($2 images). Tap New game'],
+[/Đã lưu file (.*) \(xem trong thư mục Tải về\)/g,'Saved file $1 (see your Downloads folder)'],[/Đã lưu file /g,'Saved file '],[/Đã lưu ảnh /g,'Saved picture '],
+[/\((\d+) hình\)/g,'($1 pics)'],[/\((\d+) ảnh\)/g,'($1 images)'],[/(\d+) ảnh → (\d+) ô\./g,'$1 images → $2 tiles.'],[/Bộ ảnh (\d+)/g,'Image set $1'],
+[/Bạn nhanh hơn không\? Chơi màn #(\d+) nhé!/g,'Can you beat me? Play level #$1!'],
+[/Mình xong màn #(\d+) trong (\S+) ở game Nhanh Tay Lẹ Mắt! Bạn nhanh hơn không\?/g,'I finished level #$1 in $2 in the game Nhanh Tay Le Mat! Can you beat me?']
+];
+function T(s){
+  if(LANG!=='en' || !s) return s;
+  if(I18N_E.hasOwnProperty(s)) return I18N_E[s];
+  var m=/^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u.exec(s);
+  if(m && m[2] && I18N_E.hasOwnProperty(m[2])) return m[1]+I18N_E[m[2]]+m[3];
+  var r=s; I18N_P.forEach(function(p){ r=r.replace(p[0],p[1]); });
+  if(r!==s){ var m2=/^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u.exec(r); if(m2 && I18N_E.hasOwnProperty(m2[2])) r=m2[1]+I18N_E[m2[2]]+m2[3]; }
+  // các cụm đứng riêng sót lại (tên cấp trong chuỗi ghép)
+  r=r.replace(/^(\d+\. )(.+)$/,function(x,a,b){ return a+(I18N_E[b]||b); });
+  r=r.replace(/^(.+?) (\(\d+ (?:pics|images)\))$/,function(x,a,b){ return (I18N_E[a]||a)+' '+b; });
+  r=r.replace(/(Level \d+ · )(.+)$/,function(x,a,b){ return a+(I18N_E[b]||b); });
+  return r;
+}
+var i18nMap=new WeakMap(), i18nBusy=false;
+function i18nNode(n){
+  if(n.nodeType===3){
+    var r=i18nMap.get(n);
+    if(!(r && n.data===r.cur)) r={vi:n.data};
+    var cur=T(r.vi); r.cur=cur; if(n.data!==cur) n.data=cur; i18nMap.set(n,r);
+  } else if(n.nodeType===1){
+    if(n.tagName==='SCRIPT'||n.tagName==='STYLE') return;
+    ['title','aria-label','placeholder','label'].forEach(function(a){
+      if(!n.hasAttribute(a)) return;
+      var key='_i18n_'+a, v=n.getAttribute(a), st=n[key];
+      if(!(st && v===st.cur)) st={vi:v};
+      var c=T(st.vi); st.cur=c; if(v!==c) n.setAttribute(a,c); n[key]=st;
+    });
+    for(var c=n.firstChild;c;c=c.nextSibling) i18nNode(c);
+  }
+}
+var i18nObs=new MutationObserver(function(list){
+  if(i18nBusy) return; i18nBusy=true;
+  try{ list.forEach(function(m){
+    if(m.type==='characterData') i18nNode(m.target);
+    else if(m.type==='attributes') i18nNode(m.target);
+    else m.addedNodes.forEach(i18nNode);
+  }); }finally{ i18nObs.takeRecords(); i18nBusy=false; }
+});
+function i18nApply(){
+  i18nBusy=true; try{ i18nNode(document.body); i18nNode(document.head.querySelector('title')); }finally{ i18nObs.takeRecords(); i18nBusy=false; }
+  document.documentElement.lang=LANG; document.title=LANG==='en'?'Nhanh Tay Le Mat – matching game':'Nhanh Tay Lẹ Mắt';
+  var lb=LANG==='en'?'🌐 Tiếng Việt':'🌐 English'; var h=$('hLang'); if(h) h.textContent=lb; var b=$('bLang'); if(b) b.textContent=LANG==='en'?'VI':'EN';
+}
+function setLang(l){ LANG=l; try{ localStorage.setItem('ntlm_lang',l); }catch(e){} i18nApply(); if(G && G.phase==='peek') setBanner(G.ml.peek); }
+$('hLang').onclick=$('bLang').onclick=function(){ setLang(LANG==='en'?'vi':'en'); };
+i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','label']});
+i18nApply();
 fixOldImgs(function(ch){ showHome(); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
 })();
 </script>
