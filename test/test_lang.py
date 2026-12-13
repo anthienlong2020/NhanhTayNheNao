@@ -5,7 +5,7 @@ def scan(pg,tag):
     bad=pg.evaluate('''()=>{const o=[];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
       while(n=w.nextNode()){const p=n.parentElement; if(!p||p.closest('script,style'))continue; const r=p.getBoundingClientRect(); const t=n.data.trim(); if(t) o.push(t);}
       document.querySelectorAll('[title],[aria-label],[placeholder],[label]').forEach(e=>['title','aria-label','placeholder','label'].forEach(a=>{if(e.hasAttribute(a))o.push(e.getAttribute(a))}));return o}''')
-    b=[x for x in bad if VN.search(x) and x not in ('Nhanh Tay Lẹ Mắt','⚡ Nhanh Tay Lẹ Mắt','🌐 Tiếng Việt','Language / Ngôn ngữ')]
+    b=[x for x in bad if VN.search(x) and x not in ('🌐 Tiếng Việt','Language / Ngôn ngữ')]
     print(tag,'VN left:',b[:12])
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
