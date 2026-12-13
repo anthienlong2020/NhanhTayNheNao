@@ -37,7 +37,7 @@
         background:linear-gradient(#fffd,#fff0);pointer-events:none;z-index:2}
   .tile .face{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#eef0f5);
         box-shadow:0 2px 3px #0004,inset 0 -2px 3px #0002;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
-  .tile img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .tile img{width:100%;height:100%;object-fit:contain;pointer-events:none}
   .tile .em{pointer-events:none;line-height:1}
   .tile.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--acc),0 0 12px var(--acc),inset 0 -5px 9px #0005}
   .tile.hint{animation:blink .6s 3}
@@ -184,12 +184,14 @@ function makeDefaultBg(){
 var DEFAULT_BG = makeDefaultBg();
 
 // ---------- Thu nhỏ ảnh ----------
-function shrink(file, size, cb){
+// Ảnh nhân vật: giữ nền trong suốt (WebP, nếu trình duyệt không hỗ trợ thì PNG). Ảnh nền: JPEG cho nhẹ.
+var WEBP_OK=(function(){ try{ var c=document.createElement('canvas'); c.width=c.height=1; return c.toDataURL('image/webp').indexOf('data:image/webp')===0; }catch(e){ return false; } })();
+function shrink(file, size, cb, keepAlpha){
   var fr=new FileReader();
   fr.onload=function(){ var im=new Image(); im.onload=function(){
       var s=Math.min(1, size/Math.max(im.width,im.height));
       var c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.82)); };
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(keepAlpha ? (WEBP_OK ? c.toDataURL('image/webp',.85) : c.toDataURL('image/png')) : c.toDataURL('image/jpeg',.82)); };
     im.onerror=function(){cb(null);}; im.src=fr.result; };
   fr.readAsDataURL(file);
 }
@@ -329,7 +331,7 @@ $('bSet').onclick=function(){
 $('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('fImgs').onchange=function(){
   var files=[].slice.call(this.files), out=[], n=files.length; if(!n) return;
-  files.forEach(function(f,i){ shrink(f,160,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }); });
+  files.forEach(function(f,i){ shrink(f,160,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }, true); });
   this.value='';
 };
 $('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ S.bg=d; toast('Đã chọn ảnh nền'); }); };
