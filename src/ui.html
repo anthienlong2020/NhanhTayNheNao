@@ -64,7 +64,9 @@
   .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
   .modal.show{display:flex}
   .card{background:var(--panel);border-radius:14px;padding:16px;width:min(420px,100%);max-height:92vh;overflow:auto}
+  .card{position:relative}
   .card h2{margin:0 0 10px;font-size:18px}
+  .xbtn{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#2f86d61f;color:#14305a;box-shadow:none}
   .row{margin:10px 0}
   .row label{display:block;font-size:13px;opacity:.85;margin-bottom:4px}
   select,input[type=file]{width:100%;font:inherit;font-size:14px;padding:6px;border-radius:8px;border:0;background:#fff;color:#222}
@@ -1000,6 +1002,18 @@ $('bHome').onclick=function(){ showLevels(G? G.mode : 'std'); };
 $('lvBack').onclick=showHome;
 $('lvSet').onclick=function(){ openSettings(lvMode==='quake', false); };
 $('hSet').onclick=function(){ openSettings(false,false); };
+// ---------- Nút ✕ đóng cho mọi hộp thoại ----------
+(function(){
+  var closers={mSet:'bClose',mProf:'pCancel',mHow:'bHowX'};
+  function closeModal(m){ var id=closers[m.id]; var b=id&&$(id); if(b) b.click(); else m.classList.remove('show'); }
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'),function(m){
+    var card=m.querySelector('.card'); if(!card) return;
+    var x=document.createElement('button'); x.className='xbtn'; x.textContent='✕'; x.setAttribute('aria-label','Đóng'); x.title='Đóng';
+    x.onclick=function(){ closeModal(m); }; card.insertBefore(x,card.firstChild);
+    m.addEventListener('click',function(e){ if(e.target===m) closeModal(m); });
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.querySelector('.modal.show'); if(m) closeModal(m); } });
+})();
 // ---------- Hồ sơ người chơi ----------
 if(!S.prof) S.prof={name:'',av:'🦊'};
 var AVS=['🦊','🐼','🐯','🦁','🐸','🐵','🦄','🐙','🦉','🐧','🐶','🐱','🚀','⚡','🔥','🎯','👑','🧠'];
