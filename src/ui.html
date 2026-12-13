@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nhanh Tay Lẹ Mắt</title>
+<meta name="claude:search" content="Game nối hình tìm cặp giống nhau trên bàn ô vuông, chạy trên trình duyệt và điện thoại. Người chơi chạm 2 ô cùng hình nối được bằng đường tối đa 2 lần rẽ để xóa, lộ dần ảnh nền phía dưới. Có gợi ý, xáo trộn, nhiều hình dạng bàn và cho tải ảnh riêng. Thể loại pair matching, tile connect.">
+<style>
+  :root{--bg:#1d2340;--panel:#2a3157;--acc:#ffb703;--ok:#06d6a0;--bad:#ef476f;--txt:#f1f2f6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100%}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--panel)}
+  header h1{font-size:16px;margin:0 6px 0 2px;white-space:nowrap}
+  .stat{font-size:14px;background:#0003;padding:4px 8px;border-radius:8px;white-space:nowrap}
+  .sp{flex:1}
+  button{font:inherit;font-size:14px;border:0;border-radius:10px;padding:7px 11px;background:#3d4677;color:var(--txt);cursor:pointer}
+  button:active{transform:scale(.96)}
+  button.pri{background:var(--acc);color:#222;font-weight:600}
+  #stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+  #boardWrap{position:relative}
+  #bgImg{position:absolute;background-size:cover;background-position:center;border-radius:6px}
+  #tiles{position:absolute;inset:0}
+  .tile{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;
+        --h:210;
+        background:radial-gradient(circle at 50% 35%,hsla(var(--h),80%,88%,.95) 0%,hsla(var(--h),65%,62%,.92) 55%,hsla(var(--h),55%,38%,.95) 100%);
+        box-shadow:inset 0 -5px 9px hsla(var(--h),60%,20%,.45),inset 0 3px 5px #fff9,0 3px 6px #0006;
+        cursor:pointer;user-select:none;transition:transform .12s,opacity .25s}
+  .tile::after{content:"";position:absolute;left:20%;top:4%;width:60%;height:26%;border-radius:50%;opacity:.75;
+        background:linear-gradient(#fffd,#fff0);pointer-events:none;z-index:2}
+  .tile .face{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#eef0f5);
+        box-shadow:0 2px 3px #0004,inset 0 -2px 3px #0002;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
+  .tile img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .tile .em{pointer-events:none;line-height:1}
+  .tile.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--acc),0 0 12px var(--acc),inset 0 -5px 9px #0005}
+  .tile.hint{animation:blink .6s 3}
+  .tile.gone{opacity:0;transform:scale(.3);pointer-events:none}
+  .tile.wrong{animation:shake .3s}
+  @keyframes blink{50%{box-shadow:0 0 0 4px var(--ok),0 0 14px var(--ok)}}
+  @keyframes shake{25%{translate:-3px}75%{translate:3px}}
+  svg#line{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  #toast{position:absolute;top:10px;left:50%;translate:-50% 0;background:#000c;padding:8px 14px;border-radius:10px;
+         font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:5;text-align:center}
+  .modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
+  .modal.show{display:flex}
+  .card{background:var(--panel);border-radius:14px;padding:16px;width:min(420px,100%);max-height:92vh;overflow:auto}
+  .card h2{margin:0 0 10px;font-size:18px}
+  .row{margin:10px 0}
+  .row label{display:block;font-size:13px;opacity:.85;margin-bottom:4px}
+  select,input[type=file]{width:100%;font:inherit;font-size:14px;padding:6px;border-radius:8px;border:0;background:#fff;color:#222}
+  .thumbs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .thumbs img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .note{font-size:12px;opacity:.7}
+  .big{font-size:40px;text-align:center;margin:4px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>⚡ Nhanh Tay Lẹ Mắt</h1>
+    <span class="stat">⏱ <b id="time">0:00</b></span>
+    <span class="stat">🧩 <b id="left">0</b></span>
+    <span class="sp"></span>
+    <button id="bHint">💡 Gợi ý <span id="hintN"></span></button>
+    <button id="bShuffle">🔀 Xáo</button>
+    <button id="bNew" class="pri">▶ Ván mới</button>
+    <button id="bSet">⚙️</button>
+  </header>
+  <div id="stage">
+    <div id="toast"></div>
+    <div id="boardWrap">
+      <div id="bgImg"></div>
+      <div id="tiles"></div>
+      <svg id="line"></svg>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSet"><div class="card">
+  <h2>⚙️ Cài đặt ván chơi</h2>
+  <div class="row"><label>Kích thước bàn (hàng × cột)</label>
+    <select id="sSize">
+      <option value="6x4">6 × 4 (dễ)</option>
+      <option value="8x6">8 × 6</option>
+      <option value="10x8">10 × 8</option>
+      <option value="12x8">12 × 8</option>
+      <option value="12x10">12 × 10 (khó)</option>
+      <option value="14x12">14 × 12 (rất khó)</option>
+    </select></div>
+  <div class="row"><label>Hình dạng bàn</label>
+    <select id="sShape">
+      <option value="rect">Chữ nhật</option>
+      <option value="pyramid">Kim tự tháp</option>
+      <option value="diamond">Kim cương</option>
+      <option value="circle">Hình tròn</option>
+      <option value="heart">Trái tim</option>
+      <option value="star">Ngôi sao</option>
+    </select></div>
+  <div class="row"><label>Ảnh của bạn (chọn nhiều ảnh, mỗi ảnh thành 1 cặp)</label>
+    <input type="file" id="fImgs" accept="image/*" multiple>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="note" id="imgNote">Chưa có ảnh riêng: dùng hình mặc định.</div></div>
+  <div class="row"><label>Khi ít ảnh hơn số cặp trên bàn</label>
+    <select id="sFill">
+      <option value="repeat">Lặp lại ảnh của bạn</option>
+      <option value="default">Bù thêm hình mặc định</option>
+    </select></div>
+  <div class="row"><label>Màu bong bóng</label>
+    <select id="sTint">
+      <option value="type">Mỗi hình một màu (dễ hơn)</option>
+      <option value="one">Cùng một màu (khó hơn)</option>
+    </select></div>
+  <div class="row"><label>Ảnh nền ẩn dưới bàn (lộ dần khi xóa)</label>
+    <input type="file" id="fBg" accept="image/*">
+    <div class="note">Bỏ trống: dùng ảnh nền tự vẽ.</div></div>
+  <div class="btns">
+    <button id="bClearImgs">🗑 Bỏ ảnh riêng</button>
+    <span class="sp"></span>
+    <button id="bClose">Đóng</button>
+    <button id="bApply" class="pri">Chơi ván mới</button>
+  </div>
+</div></div>
+
+<div class="modal" id="mWin"><div class="card" style="text-align:center">
+  <div class="big">🎉</div>
+  <h2>Hoàn thành!</h2>
+  <p id="winTxt"></p>
+  <div class="btns" style="justify-content:center"><button id="bView">Xem ảnh nền</button><button id="bAgain" class="pri">Chơi tiếp</button></div>
+</div></div>
+
+<script>
+/*__LOGIC__*/
+</script>
+<script>
+(function(){
+'use strict';
+var L = window.GameLogic;
+var EMOJI = ['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🥑','🍉','🍋','🥕','🌽','🍄','🌻','🌸','🍀','🌵','🐶','🐱','🐼','🐸','🦊','🐵','🐧','🐢','🐙','🦋','🐝','🐞','🐠','🦄','⚽','🏀','🎈','🎁','🎵','🚗','🚀','⭐','🌙','☀️','⚡','❄️','🔥','💎','🎲','🧸','🍩','🍦','🍕','🍔','🍪','🎂','🐳','🦁','🐯','🐨','🐷','🐮'];
+var $ = function(id){return document.getElementById(id);};
+
+var S = { rows:8, cols:6, shape:'rect', fill:'repeat', tint:'type', userImgs:[], bg:null };
+var G = null; // ván hiện tại
+var LS = 'ntlm_v1';
+try { var saved = JSON.parse(localStorage.getItem(LS)||'null'); if(saved) Object.assign(S, saved); } catch(e){}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast('Bộ nhớ trình duyệt đầy, ảnh sẽ không được lưu lại.'); } }
+
+// ---------- Ảnh nền tự vẽ ----------
+function makeDefaultBg(){
+  var c=document.createElement('canvas'); c.width=600; c.height=800; var x=c.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,800); g.addColorStop(0,'#ff9a8b'); g.addColorStop(.5,'#ffcf71'); g.addColorStop(1,'#66d9e8');
+  x.fillStyle=g; x.fillRect(0,0,600,800);
+  x.fillStyle='#fff6c9'; x.beginPath(); x.arc(420,260,90,0,7); x.fill();
+  var cols=['#5b4b8a','#3f3d7a','#2c2a5a'];
+  cols.forEach(function(col,i){ x.fillStyle=col; x.beginPath(); x.moveTo(0,800);
+    for(var k=0;k<=12;k++){ x.lineTo(k*50, 470+i*90 - Math.abs(Math.sin(k*1.3+i*2))*160); }
+    x.lineTo(600,800); x.fill(); });
+  x.fillStyle='#fff'; x.font='bold 54px system-ui,sans-serif'; x.textAlign='center';
+  x.fillText('GIỎI LẮM!',300,740);
+  return c.toDataURL('image/jpeg',.85);
+}
+var DEFAULT_BG = makeDefaultBg();
+
+// ---------- Thu nhỏ ảnh ----------
+function shrink(file, size, cb){
+  var fr=new FileReader();
+  fr.onload=function(){ var im=new Image(); im.onload=function(){
+      var s=Math.min(1, size/Math.max(im.width,im.height));
+      var c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.82)); };
+    im.onerror=function(){cb(null);}; im.src=fr.result; };
+  fr.readAsDataURL(file);
+}
+
+// ---------- Ván mới ----------
+function buildTypes(pairs){
+  var u=S.userImgs.map(function(s){return {img:s};});
+  var e=L.shuffleArr(EMOJI.map(function(ch){return {em:ch};}), Math.random);
+  if(!u.length) return e.slice(0, Math.min(pairs, e.length));
+  if(u.length>=pairs || S.fill==='repeat') return u;
+  return u.concat(e.slice(0, pairs-u.length));
+}
+function newGame(){
+  var mask=L.makeMask(S.shape,S.rows,S.cols), pairs=L.countMask(mask)/2;
+  var types=buildTypes(pairs);
+  var g=L.generateBoard({rows:S.rows, cols:S.cols, mask:mask, numTypes:types.length});
+  G={ board:g.board, mask:mask, types:types, sel:null, start:Date.now(), end:0, hints:3, shuffles:0, busy:false };
+  $('bgImg').style.backgroundImage='url('+(S.bg||DEFAULT_BG)+')';
+  render(); layout(); tick();
+}
+
+// ---------- Vẽ ----------
+var cell=40;
+function layout(){
+  if(!G) return;
+  var st=$('stage'), W=st.clientWidth-8, H=st.clientHeight-8;
+  cell=Math.floor(Math.min(W/(S.cols+1), H/(S.rows+1)));
+  var pad=cell/2, w=S.cols*cell, h=S.rows*cell;
+  var bw=$('boardWrap'); bw.style.width=(w+2*pad)+'px'; bw.style.height=(h+2*pad)+'px';
+  var bg=$('bgImg'); bg.style.left=pad+'px'; bg.style.top=pad+'px'; bg.style.width=w+'px'; bg.style.height=h+'px';
+  applyMaskClip();
+  var gap=Math.max(1,Math.round(cell*.02));
+  G.els.forEach(function(el){
+    var r=+el.dataset.r, c=+el.dataset.c;
+    el.style.left=(pad+c*cell+gap)+'px'; el.style.top=(pad+r*cell+gap)+'px';
+    el.style.width=el.style.height=(cell-2*gap)+'px';
+    var em=el.querySelector('.em'); if(em) em.style.fontSize=Math.round(cell*.56)+'px';
+  });
+}
+function applyMaskClip(){ // ảnh nền chỉ hiện trong hình dạng bàn
+  if(S.shape==='rect'){ $('bgImg').style.clipPath=''; return; }
+  var parts=[];
+  for(var r=0;r<S.rows;r++) for(var c=0;c<S.cols;c++) if(G.mask[r][c])
+    parts.push('M'+(c*cell)+' '+(r*cell)+'h'+(cell+.5)+'v'+(cell+.5)+'h-'+(cell+.5)+'z');
+  $('bgImg').style.clipPath="path('"+parts.join('')+"')";
+}
+function render(){
+  var box=$('tiles'); box.innerHTML=''; G.els=[]; G.map={};
+  for(var r=0;r<S.rows;r++) for(var c=0;c<S.cols;c++){
+    var v=G.board[r][c]; if(v===null) continue;
+    var el=document.createElement('div'); el.className='tile'; el.dataset.r=r; el.dataset.c=c;
+    var t=G.types[v], f=document.createElement('div'); f.className='face';
+    el.style.setProperty('--h', S.tint==='one'? 210 : Math.round((v*137.508)%360));
+    if(t.img){ var im=document.createElement('img'); im.src=t.img; f.appendChild(im); }
+    else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; f.appendChild(s); }
+    el.appendChild(f);
+    box.appendChild(el); G.els.push(el); G.map[r+','+c]=el;
+  }
+  updStats();
+}
+function updStats(){
+  $('left').textContent=L.remaining(G.board)/2;
+  $('hintN').textContent='('+G.hints+')';
+}
+function tick(){
+  if(!G) return;
+  var s=Math.floor(((G.end||Date.now())-G.start)/1000);
+  $('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+}
+setInterval(tick,500);
+
+function drawPath(path){
+  var pad=cell/2, svg=$('line');
+  var pts=path.map(function(p){return (pad+(p[1]+.5)*cell)+','+(pad+(p[0]+.5)*cell);}).join(' ');
+  svg.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#ffb703" stroke-width="'+Math.max(3,cell*.1)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  setTimeout(function(){svg.innerHTML='';},280);
+}
+var toastT;
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(function(){t.style.opacity=0;},1800); }
+
+// ---------- Chơi ----------
+$('tiles').addEventListener('click', function(e){
+  var el=e.target.closest('.tile'); if(!el||!G||G.busy||G.end) return;
+  var p=[+el.dataset.r, +el.dataset.c];
+  if(!G.sel){ G.sel=p; el.classList.add('sel'); return; }
+  var prev=G.map[G.sel[0]+','+G.sel[1]];
+  if(G.sel[0]===p[0]&&G.sel[1]===p[1]){ prev.classList.remove('sel'); G.sel=null; return; }
+  var path=L.removePair(G.board, G.sel, p);
+  if(path){
+    drawPath(path); prev.classList.remove('sel');
+    prev.classList.add('gone'); el.classList.add('gone');
+    G.sel=null; updStats(); afterMove();
+  } else {
+    prev.classList.remove('sel');
+    if(G.board[p[0]][p[1]]===G.board[G.sel[0]][G.sel[1]]){ prev.classList.add('wrong'); el.classList.add('wrong');
+      setTimeout(function(){prev.classList.remove('wrong'); el.classList.remove('wrong');},300);
+      G.sel=null; toast('Không nối được (quá 2 lần rẽ)'); }
+    else { G.sel=p; el.classList.add('sel'); }
+  }
+});
+function afterMove(){
+  if(L.isCleared(G.board)){
+    G.end=Date.now(); tick();
+    setTimeout(function(){ $('winTxt').textContent='Thời gian: '+$('time').textContent+' · Xáo: '+G.shuffles+' lần'; $('mWin').classList.add('show'); },500);
+    return;
+  }
+  if(!L.hasMoves(G.board)){ G.busy=true; toast('Hết nước đi, tự xáo lại!'); setTimeout(function(){ doShuffle(true); G.busy=false; },700); }
+}
+function doShuffle(auto){
+  if(!G||G.end) return;
+  if(G.sel){ var el=G.map[G.sel[0]+','+G.sel[1]]; if(el) el.classList.remove('sel'); G.sel=null; }
+  L.shuffleBoard(G.board); G.shuffles++;
+  render(); layout();
+  if(!auto) toast('Đã xáo lại');
+}
+$('bShuffle').onclick=function(){ doShuffle(false); };
+$('bHint').onclick=function(){
+  if(!G||G.end) return;
+  if(G.hints<=0){ toast('Hết lượt gợi ý'); return; }
+  var h=L.findHint(G.board, Math.random); if(!h){ doShuffle(true); return; }
+  G.hints--; updStats();
+  [h.a,h.b].forEach(function(p){ var el=G.map[p[0]+','+p[1]]; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); });
+};
+$('bNew').onclick=newGame;
+$('bAgain').onclick=function(){ $('mWin').classList.remove('show'); newGame(); };
+$('bView').onclick=function(){ $('mWin').classList.remove('show'); };
+
+// ---------- Cài đặt ----------
+function showThumbs(){
+  $('thumbs').innerHTML=S.userImgs.map(function(s){return '<img src="'+s+'">';}).join('');
+  $('imgNote').textContent=S.userImgs.length? (S.userImgs.length+' ảnh riêng → '+(S.userImgs.length*2)+' ô.') : 'Chưa có ảnh riêng: dùng hình mặc định.';
+}
+$('bSet').onclick=function(){
+  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sFill').value=S.fill; $('sTint').value=S.tint||'type'; showThumbs();
+  $('mSet').classList.add('show');
+};
+$('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
+$('fImgs').onchange=function(){
+  var files=[].slice.call(this.files), out=[], n=files.length; if(!n) return;
+  files.forEach(function(f,i){ shrink(f,160,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }); });
+  this.value='';
+};
+$('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ S.bg=d; toast('Đã chọn ảnh nền'); }); };
+$('bClearImgs').onclick=function(){ S.userImgs=[]; S.bg=null; showThumbs(); toast('Đã bỏ ảnh riêng và ảnh nền'); };
+$('bApply').onclick=function(){
+  var sz=$('sSize').value.split('x'); S.rows=+sz[0]; S.cols=+sz[1];
+  S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; save();
+  $('mSet').classList.remove('show'); newGame();
+};
+
+window.addEventListener('resize', layout);
+newGame();
+})();
+</script>
+</body>
+</html>
