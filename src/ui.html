@@ -77,12 +77,50 @@
   @media (prefers-reduced-motion:reduce){#bInst{animation:none}}
   #logo{position:absolute;pointer-events:none;opacity:0;transition:opacity .8s;z-index:1;filter:drop-shadow(0 2px 4px #0006)}
   #logo.on{opacity:.85}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;overflow:auto;z-index:5;background:radial-gradient(circle at 50% -10%,#3a4690,#1d2340 62%)}
+  body.s-home #home,body.s-lv #lvScreen{display:flex}
+  body.s-home #app,body.s-lv #app{display:none}
+  .hwrap{width:min(520px,100%);margin:0 auto;padding:22px 16px 30px}
+  .hwrap h1{font-size:26px;margin:6px 0 2px;text-align:center}
+  .sub{text-align:center;opacity:.75;margin:0 0 16px}
+  .mcard{display:flex;align-items:center;gap:14px;padding:13px;margin-bottom:12px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff26;cursor:pointer;text-align:left;color:var(--txt);width:100%;font:inherit}
+  .mcard:active{transform:scale(.98)}
+  .mcard .ic,.lcard .ic{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:29px;--h:210;
+     background:radial-gradient(circle at 50% 35%,hsla(var(--h),80%,88%,.95),hsla(var(--h),65%,62%,.92) 55%,hsla(var(--h),55%,38%,.95));
+     box-shadow:inset 0 -5px 9px hsla(var(--h),60%,20%,.45),inset 0 3px 5px #fff9,0 3px 6px #0006}
+  .mcard b{font-size:18px;display:block} .mcard small{opacity:.8;display:block;font-size:13px;margin-top:2px} .mcard .st{color:var(--acc);font-size:13px;margin-top:4px}
+  .hbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .lvtop{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);position:sticky;top:0;z-index:2}
+  .lvtop h2{margin:0;font-size:18px;flex:1}
+  .lvnote{padding:10px 14px 0;font-size:13px;opacity:.8}
+  .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px;width:min(760px,100%);margin:0 auto}
+  .lcard{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;background:#ffffff14;border:1px solid #ffffff26;cursor:pointer;text-align:left;color:var(--txt);font:inherit;position:relative}
+  .lcard:active{transform:scale(.97)}
+  .lcard.lock{opacity:.45;cursor:not-allowed}
+  .lcard.done{border-color:#06d6a0aa}
+  .lcard b{font-size:16px} .lcard small{opacity:.8;font-size:12px} .lcard .bt{color:var(--acc);font-size:13px;margin-top:2px}
+  .lcard .tag{position:absolute;right:10px;top:8px;font-size:18px}
+  .tbox{padding:12px;width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px}
+  .tbox .trow{display:flex;gap:8px} .tbox input{flex:1;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:0;background:#fff;color:#222}
+  .lvh{padding:6px 14px 0;font-weight:600}
+  .rtable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;text-align:left}
+  .rtable td{padding:4px 6px;border-bottom:1px solid #ffffff20} .rtable tr.cur{color:var(--acc);font-weight:700} .rtable td:last-child{text-align:right}
   .big{font-size:40px;text-align:center;margin:4px 0}
 </style>
 </head>
-<body>
+<body class="s-home">
+<div class="screen" id="home"><div class="hwrap">
+  <h1>⚡ Nhanh Tay Lẹ Mắt</h1><p class="sub">Chọn chế độ chơi</p>
+  <div id="homeList"></div>
+  <div class="hbtns"><button id="hSet">⚙️ Cài đặt chung</button><button id="hFull">⛶ Toàn màn hình</button><button id="bInst2" hidden>⭐ Cài app</button></div>
+</div></div>
+<div class="screen" id="lvScreen">
+  <div class="lvtop"><button id="lvBack">←</button><h2 id="lvTitle"></h2><button id="lvSet">⚙️</button></div>
+  <div id="lvBody"></div>
+</div>
 <div id="app">
   <header>
+    <button id="bHome" title="Về menu" aria-label="Về menu">🏠</button>
     <h1>⚡ Nhanh Tay Lẹ Mắt</h1>
     <span class="stat">⏱ <b id="time">0:00</b></span>
     <span class="stat">🧩 <b id="left">0</b></span>
@@ -109,23 +147,8 @@
 
 <div class="modal" id="mSet"><div class="card">
   <h2>⚙️ Cài đặt ván chơi</h2>
-  <div class="row"><label>Chế độ chơi</label>
-    <select id="sMode">
-      <option value="std">Cổ điển (Standard)</option>
-      <option value="quake">Động đất (các ô dồn về một phía)</option>
-      <option value="memory">Trí nhớ điên rồ (ô úp, phải nhớ vị trí)</option>
-      <option value="time">Vượt lên chính mình (đua thời gian)</option>
-    </select>
-    <div class="note" id="modeNote"></div></div>
-  <div class="row" id="rowQ"><label>Cấp độ động đất (cách dồn)</label>
-    <select id="sQ"></select></div>
-  <div class="row" id="rowM"><label>Cấp độ trí nhớ</label>
-    <select id="sM"></select></div>
-  <div class="row" id="rowT"><label>Mã màn (ai nhập cùng mã sẽ chơi cùng 1 màn)</label>
-    <input type="number" id="sSeed" inputmode="numeric" placeholder="Để trống = màn hôm nay" style="width:100%;font:inherit;font-size:14px;padding:7px;border-radius:8px;border:0;background:#fff;color:#222">
-    <div class="btns" style="margin-top:6px"><button id="bDice">🎲 Màn ngẫu nhiên</button><button id="bToday">📅 Màn hôm nay</button></div>
-    <div class="note" id="recNote"></div></div>
-  <div class="row" id="rowSize"><label>Kích thước bàn (hàng × cột)</label>
+  
+  <div class="row" id="rowSize"><label>Kích thước bàn Động đất (hàng × cột)</label>
     <select id="sSize">
       <option value="6x4">6 × 4 (dễ)</option>
       <option value="8x6">8 × 6</option>
@@ -134,7 +157,7 @@
       <option value="12x10">12 × 10 (khó)</option>
       <option value="14x12">14 × 12 (rất khó)</option>
     </select></div>
-  <div class="row" id="rowShape"><label>Hình dạng bàn</label>
+  <div class="row" id="rowShape"><label>Hình dạng bàn Động đất</label>
     <select id="sShape">
       <option value="rect">Chữ nhật</option>
       <option value="pyramid">Kim tự tháp</option>
@@ -183,7 +206,7 @@
     <button id="bClearImgs">🗑 Bỏ bộ này</button>
     <span class="sp"></span>
     <button id="bClose">Đóng</button>
-    <button id="bApply" class="pri">Chơi ván mới</button>
+    <button id="bApply" class="pri">Lưu</button>
   </div>
 </div></div>
 
@@ -191,7 +214,8 @@
   <div class="big">🎉</div>
   <h2>Hoàn thành!</h2>
   <p id="winTxt"></p>
-  <div class="btns" style="justify-content:center"><button id="bShare" style="display:none">📸 Ảnh khoe</button><button id="bLB" style="display:none">🏆 Xếp hạng</button><button id="bView">Xem ảnh nền</button><button id="bAgain" class="pri">Chơi tiếp</button></div>
+  <div id="winTable"></div>
+  <div class="btns" style="justify-content:center"><button id="bShare" style="display:none">📸 Ảnh khoe</button><button id="bLB" style="display:none">🏆 Xếp hạng</button><button id="bView">Xem ảnh nền</button><button id="bMenu">📋 Menu</button><button id="bAgain">🔁 Chơi lại</button><button id="bNext" class="pri" style="display:none">Tiếp ▶</button></div>
 </div></div>
 
 <div class="modal" id="mHow"><div class="card" style="text-align:center">
@@ -310,13 +334,13 @@ var MEM_LEVELS=[
   {n:'Rất khó',r:8,c:6,peek:8,hint:2,one:true},
   {n:'Điên',r:8,c:8,peek:8,hint:1,one:true},
   {n:'Ác mộng',r:10,c:8,peek:7,hint:1,one:true,swap:true},
-  {n:'Địa ngục',r:12,c:10,peek:6,hint:0,one:true,swap:true}
+  {n:'Nghỉ chơi',r:12,c:10,peek:6,hint:0,one:true,swap:true}
 ];
 var ALLEMO=(function(){ var seen={}, out=[]; DEF_SETS.forEach(function(d){ d.list.forEach(function(e){ if(!seen[e]){ seen[e]=1; out.push(e); } }); }); return out; })();
 function fmtTime(ms,dec){ var s=Math.max(0,ms)/1000, m=Math.floor(s/60), r=s-m*60; return m+':'+(dec? (r<10?'0':'')+r.toFixed(1) : (Math.floor(r)<10?'0':'')+Math.floor(r)); }
 function seedKeyFrom(str){ var d=String(str||'').replace(/\D/g,'').slice(0,9); if(d) return String(parseInt(d,10));
   var t=new Date(); return String(t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()); }
-function recKeyFor(mode,seedKey){ if(mode==='quake') return 'q'+S.qLevel; if(mode==='memory') return 'm'+S.mLevel; if(mode==='time') return 't'+seedKey; return null; }
+function recKeyFor(mode,seedKey){ if(mode==='std') return 'c'+(S.cIdx||0); if(mode==='quake') return 'q'+S.qLevel; if(mode==='memory') return 'm'+S.mLevel; if(mode==='time') return 't'+seedKey; return null; }
 
 // types: danh sách hình cho ván. opt.unique: mỗi cặp 1 hình riêng; opt.seed: xáo theo mã màn
 function buildTypes(pairs,opt){
@@ -341,6 +365,7 @@ var memT=null;
 function newGame(){
   clearInterval(memT); memT=null; $('banner').hidden=true; $('toast').style.opacity=0;
   var mode=S.mode||'std', rows=S.rows, cols=S.cols, shape=S.shape, ml=null, seedKey=null, seed;
+  if(mode==='quake'){ var qs=(S.qSize||'8x6').split('x'); rows=+qs[0]; cols=+qs[1]; shape=S.qShape||'rect'; }
   if(mode==='memory'){ ml=MEM_LEVELS[(S.mLevel||1)-1]; rows=ml.r; cols=ml.c; shape='rect'; }
   if(mode==='time'){ rows=12; cols=8; shape='rect'; seedKey=seedKeyFrom(S.seed); seed=parseInt(seedKey,10); }
   C={rows:rows,cols:cols,shape:shape};
@@ -367,7 +392,7 @@ function applyModeUI(){
 // ---------- Vẽ ----------
 var cell=40;
 function layout(){
-  if(!G) return;
+  if(!G || !document.body.classList.contains('s-game')) return;
   var st=$('stage'), W=st.clientWidth-8, H=st.clientHeight-8;
   cell=Math.floor(Math.min(W/(C.cols+1), H/(C.rows+1)));
   var pad=cell/2, w=C.cols*cell, h=C.rows*cell;
@@ -536,18 +561,38 @@ function modeTitle(){
 }
 function showWin(){
   var ms=G.end-G.start, dec=(G.mode==='time'), key=recKeyFor(G.mode,G.seedKey), rc=null, n=0, nb=false, txt=[];
-  if(key){ rc=S.rec[key]||(S.rec[key]={best:null,hist:[]}); rc.hist.push(ms); if(rc.hist.length>30) rc.hist=rc.hist.slice(-30);
+  if(key){ rc=S.rec[key]||(S.rec[key]={best:null,hist:[]}); rc.hist.push(ms); if(rc.hist.length>30) rc.hist=rc.hist.slice(-30); rc.last=Date.now();
     n=rc.hist.length; nb=(rc.best===null||ms<rc.best); if(nb) rc.best=ms; save(); }
   G.ms=ms; G.newBest=nb; G.plays=n;
   txt.push(modeTitle()); txt.push('Thời gian: '+fmtTime(ms,dec));
   if(G.mode==='memory') txt.push('Đoán sai: '+G.mis+' lần');
   if(G.mode==='std'||G.mode==='quake') txt.push('Xáo: '+G.shuffles+' lần');
+  if(G.mode==='quake' && S.qLevel>=Q_NAMES.length) txt.push('🏆 Bạn đã qua hết '+Q_NAMES.length+' cấp Động đất!');
+  if(G.mode==='quake' && S.qLevel<Q_NAMES.length) txt.push('🔓 Đã mở khóa cấp '+(S.qLevel+1));
   if(rc){ txt.push('Kỷ lục: '+fmtTime(rc.best,dec)+(nb? ' 🏅 MỚI!':''));
     if(G.mode==='time') txt.push('Lần chơi thứ '+n+' · gần đây: '+rc.hist.slice(-5).map(function(x){ return fmtTime(x,true); }).join(' → ')); }
-  $('winTxt').textContent=txt.join('\n');
+  $('winTxt').textContent=txt.join('\n'); buildWinTable(); setNext();
   $('bShare').style.display=(G.mode==='time')?'':'none';
   $('bLB').style.display=(G.mode==='time' && LB_URL)?'':'none';
   $('mWin').classList.add('show');
+}
+function bestStr(key){ var r=S.rec[key]; return (r && r.best!==null)? fmtTime(r.best, key.charAt(0)==='t') : '—'; }
+function buildWinTable(){
+  var t=$('winTable'); t.innerHTML=''; var list=null, pre='', cur=-1;
+  if(G.mode==='quake'){ list=Q_NAMES.map(function(n,i){ return ['Cấp '+(i+1)+' · '+n,'q'+(i+1)]; }); cur=S.qLevel-1; }
+  else if(G.mode==='memory'){ list=MEM_LEVELS.map(function(l,i){ return [(i+1)+'. '+l.n,'m'+(i+1)]; }); cur=S.mLevel-1; }
+  if(!list) return;
+  var tb=document.createElement('table'); tb.className='rtable';
+  list.forEach(function(it,i){ var tr=document.createElement('tr'); if(i===cur) tr.className='cur';
+    var a=document.createElement('td'), b=document.createElement('td'); a.textContent=it[0]; b.textContent=bestStr(it[1]); tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr); });
+  var h=document.createElement('div'); h.className='lvh'; h.textContent='Bảng kết quả (thời gian tốt nhất)'; h.style.textAlign='left';
+  t.appendChild(h); t.appendChild(tb);
+}
+function setNext(){
+  var b=$('bNext'), has=false;
+  if(G.mode==='quake') has=S.qLevel<Q_NAMES.length; else if(G.mode==='memory') has=S.mLevel<MEM_LEVELS.length; else if(G.mode==='std') has=(S.cIdx||0)<CLS.length-1;
+  b.style.display=has?'':'none';
+  b.textContent=G.mode==='quake'?'Cấp tiếp ▶':G.mode==='memory'?'Cấp tiếp ▶':'Màn tiếp ▶';
 }
 function giveFile(blob,name,text){
   var file=null; try{ file=new File([blob],name,{type:blob.type}); }catch(e){}
@@ -589,6 +634,9 @@ $('bShare').onclick=function(){
 };
 $('bNew').onclick=newGame;
 $('bAgain').onclick=function(){ $('mWin').classList.remove('show'); newGame(); };
+$('bMenu').onclick=function(){ $('mWin').classList.remove('show'); showLevels(G.mode); };
+$('bNext').onclick=function(){ $('mWin').classList.remove('show');
+  if(G.mode==='quake') startLevel('quake',S.qLevel+1); else if(G.mode==='memory') startLevel('memory',S.mLevel+1); else if(G.mode==='std') startLevel('std',(S.cIdx||0)+1); };
 $('bView').onclick=function(){ $('mWin').classList.remove('show'); };
 
 // ---------- Cài đặt ----------
@@ -621,31 +669,16 @@ $('sSet').onchange=function(){
   showThumbs();
 };
 $('sName').oninput=function(){ var u=curUser(); if(!u) return; u.name=this.value.trim()||'Bộ ảnh'; save(); fillSetSelect(); };
-(function(){ var q='',m=''; Q_NAMES.forEach(function(n,i){ q+='<option value="'+(i+1)+'">Cấp '+(i+1)+': '+n+'</option>'; });
-  MEM_LEVELS.forEach(function(l,i){ m+='<option value="'+(i+1)+'">'+(i+1)+'. '+l.n+' ('+l.r+'×'+l.c+', '+(l.r*l.c/2)+' cặp)</option>'; });
-  $('sQ').innerHTML=q; $('sM').innerHTML=m; })();
-var MODE_NOTES={std:'Nối 2 hình giống nhau bằng đường tối đa 2 lần rẽ.',
-  quake:'Mỗi lần xóa một cặp, các ô còn lại bị dồn về một phía. Chọn cấp để đổi cách dồn.',
-  memory:'Các hình hiện vài giây rồi úp xuống. Lật 2 ô giống nhau để xóa (không cần nối đường). Đoán sai thì úp lại. Cấp cao có tráo vị trí.',
-  time:'Mọi người cùng mã màn sẽ chơi đúng cùng 1 bàn 12×8, 48 hình khác nhau, không gợi ý. Đồng hồ chạy từ lần chạm đầu tiên. Chơi lại để phá kỷ lục của chính mình.'};
-function updModeRows(){
-  var m=$('sMode').value;
-  $('rowQ').style.display=(m==='quake')?'':'none'; $('rowM').style.display=(m==='memory')?'':'none'; $('rowT').style.display=(m==='time')?'':'none';
-  $('rowSize').style.display=$('rowShape').style.display=(m==='std'||m==='quake')?'':'none';
-  $('modeNote').textContent=MODE_NOTES[m]; updRecNote();
-}
-function updRecNote(){
-  var m=$('sMode').value, key=null, rc;
-  if(m==='time'){ var k=seedKeyFrom($('sSeed').value); rc=S.rec['t'+k]; $('recNote').textContent='Màn #'+k+(rc&&rc.best!==null? ' · kỷ lục của bạn: '+fmtTime(rc.best,true)+' ('+rc.hist.length+' lần chơi)' : ' · bạn chưa chơi màn này'); }
-}
-$('sMode').onchange=updModeRows; $('sSeed').oninput=updRecNote;
-$('bDice').onclick=function(){ $('sSeed').value=Math.floor(100000+Math.random()*899999); updRecNote(); };
-$('bToday').onclick=function(){ $('sSeed').value=''; updRecNote(); };
-$('bSet').onclick=function(){
-  $('sMode').value=S.mode||'std'; $('sQ').value=S.qLevel||1; $('sM').value=S.mLevel||1; $('sSeed').value=S.seed||''; updModeRows();
-  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sTint').value=S.tint||'type'; $('sBub').value=S.bub||'color'; showThumbs();
+
+var setCtx={quake:false, restart:false};
+function openSettings(quake,restart){
+  setCtx={quake:!!quake, restart:!!restart};
+  $('rowSize').style.display=$('rowShape').style.display=quake?'':'none';
+  $('sSize').value=S.qSize||'8x6'; $('sShape').value=S.qShape||'rect'; $('sTint').value=S.tint||'type'; $('sBub').value=S.bub||'color'; showThumbs();
+  $('bApply').textContent=restart?'Lưu và chơi lại':'Lưu';
   $('mSet').classList.add('show');
-};
+}
+$('bSet').onclick=function(){ openSettings(G && G.mode==='quake', true); };
 $('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('fImgs').onchange=function(){
   var files=[].slice.call(this.files), out=[], n=files.length; if(!n) return;
@@ -701,10 +734,10 @@ $('fPack').onchange=function(){
   fr.readAsText(f);
 };
 $('bApply').onclick=function(){
-  S.mode=$('sMode').value; S.qLevel=+$('sQ').value||1; S.mLevel=+$('sM').value||1; S.seed=String($('sSeed').value||'').replace(/\D/g,'').slice(0,9);
-  var sz=$('sSize').value.split('x'); S.rows=+sz[0]; S.cols=+sz[1];
-  S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; S.bub=$('sBub').value; save();
-  $('mSet').classList.remove('show'); newGame();
+  if(setCtx.quake){ S.qSize=$('sSize').value; S.qShape=$('sShape').value; }
+  S.fill=$('sFill').value; S.tint=$('sTint').value; S.bub=$('sBub').value; save();
+  $('mSet').classList.remove('show');
+  if(setCtx.restart && G) newGame(); else toast('Đã lưu cài đặt');
 };
 
 // ---------- Phóng toàn màn hình ----------
@@ -716,23 +749,25 @@ function fsHelp(){
     : 'Chỗ này không cho phóng toàn màn hình. Hãy mở game bằng đường link riêng của game (không mở trong khung/app khác), hoặc nhấn <b>F11</b> trên máy tính.';
   $('mHow').classList.add('show');
 }
-$('bFull').onclick=function(){
+function toggleFs(){
   if(fsEl()){ var x=document.exitFullscreen||document.webkitExitFullscreen; if(x) x.call(document); return; }
   var el=document.documentElement, rq=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!rq){ fsHelp(); return; }
   try{ var r=rq.call(el); if(r && r.catch) r.catch(fsHelp); }catch(e){ fsHelp(); }
-};
-function onFs(){ var on=!!fsEl(); $('bFull').textContent=on?'🗗':'⛶'; $('bFull').title=on?'Thoát toàn màn hình':'Phóng toàn màn hình'; setTimeout(function(){ layout(); moveLogo(); },150); }
+}
+$('bFull').onclick=toggleFs; $('hFull').onclick=toggleFs;
+function onFs(){ var on=!!fsEl(); $('bFull').textContent=on?'🗗':'⛶'; $('hFull').textContent=(on?'🗗 Thoát toàn màn hình':'⛶ Toàn màn hình'); $('bFull').title=on?'Thoát toàn màn hình':'Phóng toàn màn hình'; setTimeout(function(){ layout(); moveLogo(); },150); }
 document.addEventListener('fullscreenchange',onFs); document.addEventListener('webkitfullscreenchange',onFs);
 
 // ---------- Cài app ra màn hình chính (PWA) ----------
 var installEv=null, KI='ntlm_installed';
 function standalone(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
-function hideInstall(){ $('bInst').hidden=true; $('mHow').classList.remove('show'); try{localStorage.setItem(KI,'1');}catch(e){} }
+function setInst(v){ $('bInst').hidden=!v; $('bInst2').hidden=!v; }
+function hideInstall(){ setInst(false); $('mHow').classList.remove('show'); try{localStorage.setItem(KI,'1');}catch(e){} }
 var wasInst=false; try{ wasInst=localStorage.getItem(KI)==='1'; }catch(e){}
-if(!standalone() && !wasInst) $('bInst').hidden=false;
+if(!standalone() && !wasInst) setInst(true);
 if(navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function(l){ if(l&&l.length) hideInstall(); }).catch(function(){});
-addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEv=e; try{localStorage.removeItem(KI);}catch(_){} if(!standalone()) $('bInst').hidden=false; });
+addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEv=e; try{localStorage.removeItem(KI);}catch(_){} if(!standalone()) setInst(true); });
 addEventListener('appinstalled', function(){ installEv=null; hideInstall(); });
 $('bInst').onclick=function(){
   if(installEv){ installEv.prompt(); installEv.userChoice.catch(function(){}); installEv=null; return; }
@@ -743,6 +778,7 @@ $('bInst').onclick=function(){
   $('mHow').classList.add('show');
 };
 $('bHowX').onclick=function(){ $('mHow').classList.remove('show'); };
+$('bInst2').onclick=function(){ $('bInst').click(); };
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 
 // ---------- Logo tác giả: hiện ngẫu nhiên ở chỗ trống quanh bàn, đổi chỗ mỗi phút ----------
@@ -766,7 +802,94 @@ setInterval(function(){ if(Date.now()-logoT>60000) moveLogo(); }, 5000);
 var _newGame=newGame; newGame=function(){ _newGame(); moveLogo(); };
 $('bNew').onclick=newGame;
 window.addEventListener('resize', function(){ layout(); moveLogo(); });
-fixOldImgs(function(ch){ newGame(); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
+
+// ---------- Trang chủ & chọn màn ----------
+document.body.appendChild($('toast'));
+var MODES={
+  std:{n:'Cổ điển',ic:'🎯',h:210,d:'Nối 2 hình giống nhau bằng đường tối đa 2 lần rẽ.'},
+  quake:{n:'Động đất',ic:'🌋',h:20,d:'Mỗi lần xóa cặp, các ô còn lại dồn về một phía. Qua cấp để mở cấp mới.'},
+  memory:{n:'Trí nhớ điên rồ',ic:'🧠',h:290,d:'Xem hình vài giây rồi úp xuống. Nhớ vị trí để lật đúng cặp.'},
+  time:{n:'Vượt lên chính mình',ic:'⏱',h:140,d:'Cùng một màn, chơi nhiều lần để phá kỷ lục của chính bạn rồi khoe lên MXH.'}
+};
+var CLS=[
+  {n:'Nhập môn',r:6,c:4,s:'rect'},{n:'Dễ',r:8,c:6,s:'rect'},{n:'Vừa',r:10,c:8,s:'rect'},{n:'Khó',r:12,c:8,s:'rect'},{n:'Rất khó',r:12,c:10,s:'rect'},{n:'Siêu khó',r:14,c:12,s:'rect'},
+  {n:'Kim tự tháp',r:10,c:10,s:'pyramid'},{n:'Kim cương',r:10,c:8,s:'diamond'},{n:'Hình tròn',r:10,c:8,s:'circle'},{n:'Trái tim',r:10,c:8,s:'heart'},{n:'Ngôi sao',r:10,c:8,s:'star'}
+];
+var SHAPE_VI={rect:'chữ nhật',pyramid:'kim tự tháp',diamond:'kim cương',circle:'tròn',heart:'tim',star:'sao'};
+var lvMode='std';
+function showScreen(name){ var b=document.body.classList; b.remove('s-home','s-lv','s-game'); b.add('s-'+name); }
+function done(key){ var r=S.rec[key]; return !!(r && r.best!==null); }
+function qUnlocked(n){ return n<=1 || done('q'+(n-1)); }
+function countDone(prefix,max){ var n=0; for(var i=0;i<max;i++) if(done(prefix+(prefix==='c'?i:i+1))) n++; return n; }
+function showHome(){
+  clearInterval(memT); memT=null; $('banner').hidden=true;
+  var box=$('homeList'); box.innerHTML='';
+  ['std','quake','memory','time'].forEach(function(m){
+    var M=MODES[m], st='';
+    if(m==='std') st='Đã chơi '+countDone('c',CLS.length)+'/'+CLS.length+' màn';
+    if(m==='quake') st='Đã qua '+countDone('q',Q_NAMES.length)+'/'+Q_NAMES.length+' cấp';
+    if(m==='memory') st='Đã qua '+countDone('m',MEM_LEVELS.length)+'/'+MEM_LEVELS.length+' cấp';
+    if(m==='time'){ var n=0; for(var k in S.rec) if(k.charAt(0)==='t' && S.rec[k].best!==null) n++; st=n? 'Đã chơi '+n+' màn' : 'Chưa chơi màn nào'; }
+    var b=document.createElement('button'); b.className='mcard';
+    var ic=document.createElement('span'); ic.className='ic'; ic.textContent=M.ic; ic.style.setProperty('--h',M.h);
+    var tx=document.createElement('span'); var t=document.createElement('b'); t.textContent=M.n; var d=document.createElement('small'); d.textContent=M.d; var s2=document.createElement('div'); s2.className='st'; s2.textContent=st;
+    tx.appendChild(t); tx.appendChild(d); tx.appendChild(s2); b.appendChild(ic); b.appendChild(tx);
+    b.onclick=function(){ showLevels(m); }; box.appendChild(b);
+  });
+  showScreen('home');
+}
+function lcard(title,sub,best,cls,tag,fn){
+  var b=document.createElement('button'); b.className='lcard'+(cls?' '+cls:'');
+  var a=document.createElement('b'); a.textContent=title; var c=document.createElement('small'); c.textContent=sub; var d=document.createElement('div'); d.className='bt'; d.textContent=best;
+  b.appendChild(a); b.appendChild(c); b.appendChild(d);
+  if(tag){ var t=document.createElement('span'); t.className='tag'; t.textContent=tag; b.appendChild(t); }
+  b.onclick=fn; return b;
+}
+function showLevels(mode){
+  lvMode=mode; var M=MODES[mode], body=$('lvBody'); body.innerHTML=''; $('lvTitle').textContent=M.ic+' '+M.n;
+  var note=document.createElement('div'); note.className='lvnote'; note.textContent=M.d; body.appendChild(note);
+  var grid=document.createElement('div'); grid.className='lgrid';
+  if(mode==='std'){
+    CLS.forEach(function(p,i){ grid.appendChild(lcard(p.n, p.r+'×'+p.c+' · '+SHAPE_VI[p.s], 'Tốt nhất: '+bestStr('c'+i), done('c'+i)?'done':'', done('c'+i)?'✓':'', function(){ startLevel('std',i); })); });
+  } else if(mode==='quake'){
+    Q_NAMES.forEach(function(n,i){ var lv=i+1, ok=qUnlocked(lv);
+      grid.appendChild(lcard('Cấp '+lv, n, ok? 'Tốt nhất: '+bestStr('q'+lv) : 'Hoàn thành cấp '+(lv-1)+' để mở', ok?(done('q'+lv)?'done':''):'lock', ok?(done('q'+lv)?'✓':''):'🔒',
+        function(){ if(!ok){ toast('Hoàn thành cấp '+(lv-1)+' để mở cấp này'); return; } startLevel('quake',lv); })); });
+    var qs=document.createElement('div'); qs.className='lvnote'; qs.textContent='Bàn hiện tại: '+(S.qSize||'8x6').replace('x','×')+' · '+SHAPE_VI[S.qShape||'rect']+' (đổi trong ⚙️ ở góc trên)'; body.appendChild(qs);
+  } else if(mode==='memory'){
+    MEM_LEVELS.forEach(function(l,i){ var lv=i+1;
+      grid.appendChild(lcard(lv+'. '+l.n, l.r+'×'+l.c+' · '+(l.r*l.c/2)+' cặp · xem '+l.peek+'s'+(l.swap?' · tráo vị trí':''), 'Tốt nhất: '+bestStr('m'+lv), done('m'+lv)?'done':'', done('m'+lv)?'✓':'', function(){ startLevel('memory',lv); })); });
+  } else if(mode==='time'){
+    var tb=document.createElement('div'); tb.className='tbox';
+    var k0=seedKeyFrom(''); 
+    var bt=document.createElement('button'); bt.className='pri'; bt.textContent='📅 Màn hôm nay (#'+k0+')'+(done('t'+k0)?' · kỷ lục '+bestStr('t'+k0):''); bt.onclick=function(){ startLevel('time',0,{seed:''}); };
+    var br=document.createElement('button'); br.textContent='🎲 Màn ngẫu nhiên'; br.onclick=function(){ startLevel('time',0,{seed:String(Math.floor(100000+Math.random()*899999))}); };
+    var row=document.createElement('div'); row.className='trow'; var inp=document.createElement('input'); inp.type='number'; inp.inputMode='numeric'; inp.placeholder='Nhập mã màn của bạn bè...';
+    var go=document.createElement('button'); go.textContent='Chơi mã này'; go.onclick=function(){ var v=String(inp.value||'').replace(/\D/g,''); if(!v){ toast('Hãy nhập mã màn'); return; } startLevel('time',0,{seed:v}); };
+    row.appendChild(inp); row.appendChild(go); tb.appendChild(bt); tb.appendChild(br); tb.appendChild(row);
+    var hn=document.createElement('div'); hn.className='lvnote'; hn.style.padding='0'; hn.textContent='Ai nhập cùng mã sẽ chơi đúng cùng một bàn 12×8. Đồng hồ chạy từ lần chạm đầu tiên.'; tb.appendChild(hn);
+    body.appendChild(tb);
+    var keys=Object.keys(S.rec).filter(function(k){ return k.charAt(0)==='t' && S.rec[k].best!==null; }).sort(function(a,b){ return (S.rec[b].last||0)-(S.rec[a].last||0); }).slice(0,12);
+    if(keys.length){ var h=document.createElement('div'); h.className='lvh'; h.textContent='Các màn đã chơi'; body.appendChild(h);
+      keys.forEach(function(k){ var r=S.rec[k], sd=k.slice(1);
+        grid.appendChild(lcard('Màn #'+sd, r.hist.length+' lần chơi', 'Kỷ lục: '+fmtTime(r.best,true), 'done', '', function(){ startLevel('time',0,{seed:sd}); })); }); }
+  }
+  body.appendChild(grid);
+  showScreen('lv');
+}
+function startLevel(mode,idx,opt){
+  S.mode=mode;
+  if(mode==='std'){ var p=CLS[idx]; S.cIdx=idx; S.rows=p.r; S.cols=p.c; S.shape=p.s; }
+  if(mode==='quake') S.qLevel=idx;
+  if(mode==='memory') S.mLevel=idx;
+  if(mode==='time') S.seed=(opt&&opt.seed)||'';
+  save(); showScreen('game'); newGame();
+}
+$('bHome').onclick=function(){ showLevels(G? G.mode : 'std'); };
+$('lvBack').onclick=showHome;
+$('lvSet').onclick=function(){ openSettings(lvMode==='quake', false); };
+$('hSet').onclick=function(){ openSettings(false,false); };
+fixOldImgs(function(ch){ showHome(); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
 })();
 </script>
 </body>
