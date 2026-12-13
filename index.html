@@ -37,7 +37,8 @@
         background:linear-gradient(#fffd,#fff0);pointer-events:none;z-index:2}
   .tile .face{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#eef0f5);
         box-shadow:0 2px 3px #0004,inset 0 -2px 3px #0002;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none}
-  .tile img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .tile .face.pic{background:none;box-shadow:none;border-radius:0;overflow:visible}
+  .tile img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #0007)}
   .tile .em{pointer-events:none;line-height:1}
   .tile.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--acc),0 0 12px var(--acc),inset 0 -5px 9px #0005}
   .tile.hint{animation:blink .6s 3}
@@ -542,6 +543,28 @@ function shrink(file, size, cb, keepAlpha){
   fr.readAsDataURL(file);
 }
 
+// Ảnh cũ lưu dạng JPEG bị nền đen: xóa vùng đen nối với mép ảnh (giữ nguyên phần nhân vật)
+function clearBlack(src, cb){
+  var im=new Image(); im.onload=function(){
+    var w=im.width,h=im.height,c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d'); x.drawImage(im,0,0); var d=x.getImageData(0,0,w,h), a=d.data;
+    var seen=new Uint8Array(w*h), st=[], T=28;
+    function dark(i){ return a[i*4]<T && a[i*4+1]<T && a[i*4+2]<T; }
+    for(var i=0;i<w;i++){ st.push(i, (h-1)*w+i); } for(var j=0;j<h;j++){ st.push(j*w, j*w+w-1); }
+    var n=0;
+    while(st.length){ var k=st.pop(); if(seen[k]||!dark(k)) continue; seen[k]=1; a[k*4+3]=0; n++;
+      var px=k%w, py=(k-px)/w;
+      if(px>0) st.push(k-1); if(px<w-1) st.push(k+1); if(py>0) st.push(k-w); if(py<h-1) st.push(k+w); }
+    if(n<w*h*0.05){ cb(src); return; } // không có nền đen đáng kể
+    x.putImageData(d,0,0); cb(WEBP_OK? c.toDataURL('image/webp',.85) : c.toDataURL('image/png'));
+  }; im.onerror=function(){ cb(src); }; im.src=src;
+}
+function fixOldImgs(done){
+  var list=S.userImgs, left=0, changed=false;
+  list.forEach(function(src,i){ if(src.indexOf('data:image/jpeg')===0){ left++; clearBlack(src,function(r){ if(r!==src){ list[i]=r; changed=true; } if(--left===0){ if(changed) save(); done(changed); } }); } });
+  if(!left) done(false);
+}
+
 // ---------- Ván mới ----------
 function buildTypes(pairs){
   var u=S.userImgs.map(function(s){return {img:s};});
@@ -591,7 +614,7 @@ function render(){
     var el=document.createElement('div'); el.className='tile'; el.dataset.r=r; el.dataset.c=c;
     var t=G.types[v], f=document.createElement('div'); f.className='face';
     el.style.setProperty('--h', S.tint==='one'? 210 : Math.round((v*137.508)%360));
-    if(t.img){ var im=document.createElement('img'); im.src=t.img; f.appendChild(im); }
+    if(t.img){ f.classList.add('pic'); var im=document.createElement('img'); im.src=t.img; f.appendChild(im); }
     else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; f.appendChild(s); }
     el.appendChild(f);
     box.appendChild(el); G.els.push(el); G.map[r+','+c]=el;
@@ -677,7 +700,7 @@ $('bSet').onclick=function(){
 $('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
 $('fImgs').onchange=function(){
   var files=[].slice.call(this.files), out=[], n=files.length; if(!n) return;
-  files.forEach(function(f,i){ shrink(f,160,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }, true); });
+  files.forEach(function(f,i){ shrink(f,160,function(d0){ clearBlack(d0,function(d){ out[i]=d; if(--n===0){ S.userImgs=S.userImgs.concat(out.filter(Boolean)); showThumbs(); } }); }, true); });
   this.value='';
 };
 $('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,function(d){ S.bg=d; toast('Đã chọn ảnh nền'); }); };
@@ -728,7 +751,7 @@ setInterval(function(){ if(Date.now()-logoT>60000) moveLogo(); }, 5000);
 var _newGame=newGame; newGame=function(){ _newGame(); moveLogo(); };
 $('bNew').onclick=newGame;
 window.addEventListener('resize', function(){ layout(); moveLogo(); });
-newGame();
+fixOldImgs(function(ch){ newGame(); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
 })();
 </script>
 </body>
