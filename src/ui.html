@@ -103,7 +103,7 @@
   .tbox{padding:12px;width:min(760px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px}
   .tbox .trow{display:flex;gap:8px} .tbox input{flex:1;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:0;background:#fff;color:#222}
   .lvh{padding:6px 14px 0;font-weight:600}
-  .pchip{display:flex;align-items:center;gap:10px;margin:10px auto 0;padding:6px 14px 6px 6px;border-radius:30px;background:#ffffff1c;border:1px solid #ffffff30;color:var(--txt);font:inherit;cursor:pointer}
+  .pchip{display:flex;align-items:center;gap:10px;margin:10px auto 16px;padding:6px 14px 6px 6px;border-radius:30px;background:#ffffff1c;border:1px solid #ffffff30;color:var(--txt);font:inherit;cursor:pointer}
   .av{width:38px;height:38px;border-radius:50%;background:#ffffff26;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex:none}
   .av img{width:100%;height:100%;object-fit:cover}
   .avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0}
@@ -311,8 +311,23 @@ var DEF_SETS = [
   {id:'d:fruit', name:'Trái cây & rau củ', list:['🍎','🍌','🍇','🍓','🍒','🍑','🍍','🥝','🥑','🍉','🍋','🥕','🌽','🍄','🍅','🥥','🥭','🍐','🍊','🥦','🍆','🌶️','🥐','🍞','🧀','🍩','🍦','🍕','🍔','🍪','🎂','🍫']},
   {id:'d:animal', name:'Con vật', list:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦉','🐺','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐢','🐍','🐙','🦀','🐠','🐳','🐬','🐘']},
   {id:'d:thing', name:'Đồ vật & thể thao', list:['⚽','🏀','🏈','⚾','🎾','🏐','🎱','🏓','🎸','🎹','🥁','🎺','🚗','🚕','🚌','🚑','🚒','🚜','🚲','✈️','🚀','⛵','🚁','🎈','🎁','🎲','🧸','🔔','⌚','📷','💡','📚','✏️','🎨','⭐','🌙','☀️','🔥','💎','🌸']},
-  {id:'d:abc', name:'Chữ cái & số', list:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('')}
+  {id:'d:abc', name:'Chữ cái La-tinh & số', list:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split(''), txt:true}
 ];
+(function(){
+  function rg(a,b,skip){ var o=[]; for(var c=a;c<=b;c++){ if(skip&&skip.indexOf(c)>=0) continue; o.push(String.fromCharCode(c)); } return o; }
+  function sp(t){ return t.split(' '); }
+  DEF_SETS.push(
+    {id:'d:greek', name:'Chữ cái Hy Lạp', list:rg(0x3B1,0x3C9,[0x3C2]), txt:true},
+    {id:'d:ru', name:'Chữ cái Nga (Cyrillic)', list:rg(0x410,0x42F).concat(['Ё']), txt:true},
+    {id:'d:hira', name:'Hiragana (Nhật)', list:sp('あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん'), txt:true},
+    {id:'d:kata', name:'Katakana (Nhật)', list:sp('ア イ ウ エ オ カ キ ク ケ コ サ シ ス セ ソ タ チ ツ テ ト ナ ニ ヌ ネ ノ ハ ヒ フ ヘ ホ マ ミ ム メ モ ヤ ユ ヨ ラ リ ル レ ロ ワ ヲ ン'), txt:true},
+    {id:'d:ko', name:'Hangul (Hàn)', list:sp('ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ'), txt:true},
+    {id:'d:ar', name:'Chữ cái Ả Rập', list:sp('ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'), txt:true},
+    {id:'d:th', name:'Chữ cái Thái', list:rg(0xE01,0xE2E), txt:true},
+    {id:'d:he', name:'Chữ cái Do Thái', list:sp('א ב ג ד ה ו ז ח ט י כ ל מ נ ס ע פ צ ק ר ש ת'), txt:true},
+    {id:'d:hi', name:'Chữ cái Hindi (Devanagari)', list:sp('क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह'), txt:true}
+  );
+})();
 function curUser(){ if(S.cur && S.cur.indexOf('u:')===0){ for(var i=0;i<S.sets.length;i++) if('u:'+S.sets[i].id===S.cur) return S.sets[i]; } return null; }
 function curDef(){ for(var i=0;i<DEF_SETS.length;i++) if(DEF_SETS[i].id===S.cur) return DEF_SETS[i]; return DEF_SETS[0]; }
 function newUserSet(name, imgs, bg){
@@ -398,7 +413,7 @@ var MEM_LEVELS=[
 ];
 var TRAIN_SPEC=[[2,2,5],[2,3,6],[2,4,6],[3,4,7],[4,4,8],[4,5,9],[4,6,10],[5,6,10],[6,6,10],[6,6,8],[6,7,9],[6,8,9],[7,8,9],[8,8,10],[8,8,8],[8,9,9],[8,10,10],[8,10,8],[10,10,10],[10,10,7]];
 var TRAIN_LEVELS=TRAIN_SPEC.map(function(t,i){ var lv=i+1; return {n:'Bài '+lv, r:t[0], c:t[1], peek:t[2], hint:lv<=8?3:lv<=14?2:1, one:lv>=11, train:true, lv:lv}; });
-var ALLEMO=(function(){ var seen={}, out=[]; DEF_SETS.forEach(function(d){ if(d.id==='d:abc') return; d.list.forEach(function(e){ if(!seen[e]){ seen[e]=1; out.push(e); } }); }); return out; })();
+var ALLEMO=(function(){ var seen={}, out=[]; DEF_SETS.forEach(function(d){ if(d.txt) return; d.list.forEach(function(e){ if(!seen[e]){ seen[e]=1; out.push(e); } }); }); return out; })();
 function fmtTime(ms,dec){ var s=Math.max(0,ms)/1000, m=Math.floor(s/60), r=s-m*60; return m+':'+(dec? (r<10?'0':'')+r.toFixed(1) : (Math.floor(r)<10?'0':'')+Math.floor(r)); }
 function seedKeyFrom(str){ var d=String(str||'').replace(/\D/g,'').slice(0,9); if(d) return String(parseInt(d,10));
   var t=new Date(); return String(t.getFullYear()*10000+(t.getMonth()+1)*100+t.getDate()); }
@@ -485,7 +500,7 @@ function render(){
     var t=G.types[v], f=document.createElement('div'); f.className='face';
     el.style.setProperty('--h', G.tintOne? 210 : Math.round((v*137.508)%360));
     if(t.img){ f.classList.add('pic'); var im=document.createElement('img'); im.src=t.img; f.appendChild(im); }
-    else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; if(/^[A-Z0-9]$/.test(t.em)){ s.style.color='hsl('+((t.em.charCodeAt(0)*47)%360)+',70%,42%)'; s.style.fontWeight='800'; s.style.fontFamily='"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif'; } f.appendChild(s); }
+    else { var s=document.createElement('span'); s.className='em'; s.textContent=t.em; if(/^[\p{L}\p{N}]$/u.test(t.em)){ s.style.color='hsl('+((t.em.codePointAt(0)*47)%360)+',70%,42%)'; s.style.fontWeight='800'; s.style.fontFamily='"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif'; } f.appendChild(s); }
     el.appendChild(f);
     box.appendChild(el); G.els.push(el); G.map[r+','+c]=el;
   }
@@ -1020,7 +1035,7 @@ var I18N_E={
 'Chưa chơi màn nào':'No levels played yet',
 'Nhập môn':'Beginner','Dễ':'Easy','Vừa':'Medium','Khó':'Hard','Rất khó':'Very hard','Siêu khó':'Extreme','Rất dễ':'Very easy','Điên':'Crazy','Ác mộng':'Nightmare','Nghỉ chơi':'Give up',
 'Dồn sang trái':'Slide left','Dồn sang phải':'Slide right','Dồn từ trên xuống':'Slide down','Dồn từ dưới lên':'Slide up','Dồn từ trong ra ngoài':'Slide outward','Dồn từ ngoài vào tâm':'Slide to center','Ngẫu nhiên mỗi lượt':'Random each turn',
-'Menu':'Menu','Tổng hợp (mặc định)':'Mixed (default)','Chữ cái & số':'Letters & numbers','Trái cây & rau củ':'Fruit & veggies','Con vật':'Animals','Đồ vật & thể thao':'Objects & sports',
+'Menu':'Menu','Tổng hợp (mặc định)':'Mixed (default)','Chữ cái La-tinh & số':'Latin letters & numbers','Chữ cái Hy Lạp':'Greek alphabet','Chữ cái Nga (Cyrillic)':'Russian alphabet (Cyrillic)','Hiragana (Nhật)':'Hiragana (Japanese)','Katakana (Nhật)':'Katakana (Japanese)','Hangul (Hàn)':'Hangul (Korean)','Chữ cái Ả Rập':'Arabic alphabet','Chữ cái Thái':'Thai alphabet','Chữ cái Do Thái':'Hebrew alphabet','Chữ cái Hindi (Devanagari)':'Hindi alphabet (Devanagari)','Trái cây & rau củ':'Fruit & veggies','Con vật':'Animals','Đồ vật & thể thao':'Objects & sports',
 'Bộ mặc định của game':'Game default sets','Bộ ảnh của bạn':'Your image sets','Tạo bộ ảnh mới':'Create new image set','Bộ ảnh của tôi':'My image set','Bộ ảnh bạn gửi':'Shared image set',
 'Bảng kết quả (thời gian tốt nhất)':'Results (best times)','Các màn đã chơi':'Levels played','Màn ngẫu nhiên':'Random level','Chơi mã này':'Play this code',
 'Nhập mã màn của bạn bè...':"Enter a friend's level code...",'Hãy nhập mã màn':'Enter a level code',
