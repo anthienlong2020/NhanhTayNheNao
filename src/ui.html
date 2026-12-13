@@ -40,6 +40,10 @@
   .tile .face.pic{background:none;box-shadow:none;border-radius:0;overflow:visible}
   .tile img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #0007)}
   .tile .em{pointer-events:none;line-height:1}
+  #tiles.clear .tile{background:radial-gradient(circle at 50% 35%,#ffffff1a,#ffffff0d 60%,#ffffff40 100%);
+        box-shadow:inset 0 0 0 1.5px #ffffffa0,inset 0 -4px 8px #0002,inset 0 3px 5px #fff5,0 2px 5px #0003}
+  #tiles.clear .tile .face{background:none;box-shadow:none}
+  #tiles.clear .tile::after{opacity:.55}
   .tile.sel{transform:scale(.88);box-shadow:0 0 0 3px var(--acc),0 0 12px var(--acc),inset 0 -5px 9px #0005}
   .tile.hint{animation:blink .6s 3}
   .tile.gone{opacity:0;transform:scale(.3);pointer-events:none}
@@ -121,6 +125,11 @@
     <select id="sFill">
       <option value="repeat">Lặp lại ảnh của bạn</option>
       <option value="default">Bù thêm hình mặc định</option>
+    </select></div>
+  <div class="row"><label>Kiểu bong bóng</label>
+    <select id="sBub">
+      <option value="color">Bong bóng màu</option>
+      <option value="clear">Bong bóng trong suốt (thấy nền game)</option>
     </select></div>
   <div class="row"><label>Màu bong bóng</label>
     <select id="sTint">
@@ -262,7 +271,7 @@ function applyMaskClip(){ // ảnh nền chỉ hiện trong hình dạng bàn
   $('bgImg').style.clipPath="path('"+parts.join('')+"')";
 }
 function render(){
-  var box=$('tiles'); box.innerHTML=''; G.els=[]; G.map={};
+  var box=$('tiles'); box.innerHTML=''; box.classList.toggle('clear', S.bub==='clear'); G.els=[]; G.map={};
   for(var r=0;r<S.rows;r++) for(var c=0;c<S.cols;c++){
     var v=G.board[r][c]; if(v===null) continue;
     var el=document.createElement('div'); el.className='tile'; el.dataset.r=r; el.dataset.c=c;
@@ -348,7 +357,7 @@ function showThumbs(){
   $('imgNote').textContent=S.userImgs.length? (S.userImgs.length+' ảnh riêng → '+(S.userImgs.length*2)+' ô.') : 'Chưa có ảnh riêng: dùng hình mặc định.';
 }
 $('bSet').onclick=function(){
-  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sFill').value=S.fill; $('sTint').value=S.tint||'type'; showThumbs();
+  $('sSize').value=S.rows+'x'+S.cols; $('sShape').value=S.shape; $('sFill').value=S.fill; $('sTint').value=S.tint||'type'; $('sBub').value=S.bub||'color'; showThumbs();
   $('mSet').classList.add('show');
 };
 $('bClose').onclick=function(){ $('mSet').classList.remove('show'); };
@@ -361,7 +370,7 @@ $('fBg').onchange=function(){ var f=this.files[0]; if(!f) return; shrink(f,1200,
 $('bClearImgs').onclick=function(){ S.userImgs=[]; S.bg=null; showThumbs(); toast('Đã bỏ ảnh riêng và ảnh nền'); };
 $('bApply').onclick=function(){
   var sz=$('sSize').value.split('x'); S.rows=+sz[0]; S.cols=+sz[1];
-  S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; save();
+  S.shape=$('sShape').value; S.fill=$('sFill').value; S.tint=$('sTint').value; S.bub=$('sBub').value; save();
   $('mSet').classList.remove('show'); newGame();
 };
 
