@@ -118,6 +118,15 @@
   .rtable td{padding:4px 6px;border-bottom:1px solid #ffffff20} .rtable tr.cur{color:var(--acc);font-weight:700} .rtable td:last-child{text-align:right}
   .big{font-size:40px;text-align:center;margin:4px 0}
 
+  #learn{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:7;background:#ffffffee;color:#14305a;border-radius:18px;padding:8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px #1d6fc055;pointer-events:none;opacity:0;transition:opacity .2s}
+  #learn.on{opacity:1}
+  #learn svg{width:46px;height:46px} #learn b{font-size:40px;line-height:1} #learn span{font-size:20px;font-weight:700}
+  .cupid{display:flex;align-items:center;gap:10px;margin:8px auto;max-width:520px;text-align:left}
+  .cav{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#ffd6e5 70%);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 3px 8px #d6406a33}
+  .cb{background:#fff;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;color:#14305a;box-shadow:0 3px 10px #1d6fc02a}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:8px 0;text-align:center}
+  .bdg{background:#2f86d614;border-radius:12px;padding:6px 4px;font-size:11px;opacity:.45} .bdg b{display:block;font-size:24px} .bdg.on{opacity:1;background:#ffe8a3}
+  .tutimg{font-size:56px;margin:6px 0}
   /* ===== Giao diện trời xanh mây trắng ===== */
   :root{--bg:#7cc8ff;--panel:#ffffffd9;--txt:#14305a;--acc:#ff9f1c}
   html,body{background:linear-gradient(180deg,#3d9be9 0%,#78c4fb 42%,#cdeaff 82%,#eef8ff 100%) fixed}
@@ -162,9 +171,10 @@
 <div id="sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><i class="cl c5"></i></div>
 <div class="screen" id="home"><div class="hwrap">
   <h1>⚡ Nhanh Tay Lẹ Mắt</h1><p class="sub">Chọn chế độ chơi</p>
+  <div class="cupid" id="hCupid"><span class="cav">👼</span><span class="cb" id="hCupidT"></span></div>
   <button class="pchip" id="profChip"></button>
   <div id="homeList"></div>
-  <div class="hbtns"><button id="hSet">⚙️ Cài đặt chung</button><button id="hFull">⛶ Toàn màn hình</button><button id="hLang">🌐 English</button><button id="bInst2" hidden>⭐ Cài app</button></div>
+  <div class="hbtns"><button id="hSet">⚙️ Cài đặt chung</button><button id="hFull">⛶ Toàn màn hình</button><button id="hLang">🌐 English</button><button id="hSnd">🔊 Âm thanh: Bật</button><button id="hHow">❓ Cách chơi</button><button id="bInst2" hidden>⭐ Cài app</button></div>
 </div></div>
 <div class="screen" id="lvScreen">
   <div class="lvtop"><button id="lvBack">←</button><h2 id="lvTitle"></h2><button id="lvSet">⚙️</button></div>
@@ -183,6 +193,7 @@
     <button id="bNew" class="pri">▶ Ván mới</button>
     <button id="bFull" title="Phóng toàn màn hình" aria-label="Phóng toàn màn hình">⛶</button>
     <button id="bSet">⚙️</button>
+    <button id="bSnd" title="Âm thanh" aria-label="Âm thanh">🔊</button>
     <button id="bLang" title="Language / Ngôn ngữ" aria-label="Language">EN</button>
     <button id="bInst" title="Cài app ra màn hình chính" aria-label="Cài app ra màn hình chính" hidden>⭐</button>
   </header>
@@ -248,6 +259,8 @@
       <option value="type">Mỗi hình một màu (dễ hơn)</option>
       <option value="one">Cùng một màu (khó hơn)</option>
     </select></div>
+  <div class="row"><label>Âm thanh trong game</label><select id="sSnd"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
+  <div class="row"><label>Đọc chữ khi chạm (giọng của máy)</label><select id="sVoice"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
   <div class="row"><label>Bộ ảnh (gửi bạn bè cùng chơi)</label>
     <div class="btns" style="margin-top:0">
       <button id="bPackSave">💾 Lưu / gửi bộ ảnh</button>
@@ -266,6 +279,7 @@
 <div class="modal" id="mWin"><div class="card" style="text-align:center">
   <div class="big">🎉</div>
   <h2>Hoàn thành!</h2>
+  <div class="cupid"><span class="cav">👼</span><span class="cb" id="wSay"></span></div>
   <p id="winTxt"></p>
   <div id="winTable"></div>
   <div class="btns" style="justify-content:center"><button id="bShare" style="display:none">📸 Ảnh khoe</button><button id="bLB" style="display:none">🏆 Xếp hạng</button><button id="bView">Xem ảnh nền</button><button id="bMenu">📋 Menu</button><button id="bAgain">🔁 Chơi lại</button><button id="bNext" class="pri" style="display:none">Tiếp ▶</button></div>
@@ -276,8 +290,16 @@
   <div class="av avbig" id="pAv"></div>
   <div class="avgrid" id="pGrid"></div>
   <div class="btns" style="justify-content:center"><button id="pUp">🖼 Dùng ảnh của bạn</button><input type="file" id="pFile" accept="image/*" hidden></div>
+  <div class="row"><label>Huy hiệu</label><div class="badges" id="pBadges"></div></div>
   <div class="row"><label>Biệt danh (hiện trên ảnh khoe)</label><input type="text" id="pName" maxlength="16" placeholder="Ví dụ: LongOK"></div>
   <div class="btns" style="justify-content:center"><button id="pCancel">Đóng</button><button id="pSave" class="pri">Lưu</button></div>
+</div></div>
+
+<div id="learn"><span id="lnG"></span><span id="lnR"></span></div>
+<div class="modal" id="mTut"><div class="card" style="text-align:center">
+  <div class="cupid"><span class="cav">👼</span><span class="cb" id="tutSay"></span></div>
+  <div class="tutimg" id="tutImg"></div>
+  <div class="btns" style="justify-content:center"><button id="tutNext" class="pri">Tiếp ▶</button></div>
 </div></div>
 
 <div class="modal" id="mHow"><div class="card" style="text-align:center">
@@ -546,22 +568,22 @@ $('tiles').addEventListener('click', function(e){
   if(G.mode==='memory'){ memClick(el); return; }
   if(!G.start) G.start=Date.now();
   var p=[+el.dataset.r, +el.dataset.c];
-  if(!G.sel){ G.sel=p; el.classList.add('sel'); return; }
+  if(!G.sel){ G.sel=p; el.classList.add('sel'); ping('tap'); learnTile(el); return; }
   var prev=G.map[G.sel[0]+','+G.sel[1]];
   if(G.sel[0]===p[0]&&G.sel[1]===p[1]){ prev.classList.remove('sel'); G.sel=null; return; }
   var path=L.removePair(G.board, G.sel, p);
   if(path){
-    drawPath(path); prev.classList.remove('sel');
+    drawPath(path); ping('ok'); prev.classList.remove('sel');
     prev.classList.add('gone'); el.classList.add('gone');
     G.sel=null;
     if(G.mode==='quake') quakeSettle();
     updStats(); afterMove();
   } else {
     prev.classList.remove('sel');
-    if(G.board[p[0]][p[1]]===G.board[G.sel[0]][G.sel[1]]){ prev.classList.add('wrong'); el.classList.add('wrong');
+    if(G.board[p[0]][p[1]]===G.board[G.sel[0]][G.sel[1]]){ ping('bad'); prev.classList.add('wrong'); el.classList.add('wrong');
       setTimeout(function(){prev.classList.remove('wrong'); el.classList.remove('wrong');},300);
       G.sel=null; toast('Không nối được (quá 2 lần rẽ)'); }
-    else { G.sel=p; el.classList.add('sel'); }
+    else { G.sel=p; el.classList.add('sel'); ping('tap'); learnTile(el); }
   }
 });
 // Động đất: sau mỗi lần xóa, các ô còn lại dồn về một phía
@@ -611,16 +633,16 @@ $('bReady').onclick=function(){ if(G && G.mode==='memory' && G.phase==='peek') m
 function memClick(el){
   if(G.phase!=='play' || !el.classList.contains('down')) return;
   var p=[+el.dataset.r,+el.dataset.c];
-  el.classList.remove('down');
+  el.classList.remove('down'); ping('tap'); learnTile(el);
   if(!G.sel){ G.sel=p; return; }
   var a=G.sel, ela=G.map[a[0]+','+a[1]]; G.sel=null; G.busy=true;
   if(G.board[a[0]][a[1]]===G.board[p[0]][p[1]]){
     setTimeout(function(){
-      ela.classList.add('gone'); el.classList.add('gone'); G.board[a[0]][a[1]]=null; G.board[p[0]][p[1]]=null; G.busy=false; updStats();
+      ping('ok'); ela.classList.add('gone'); el.classList.add('gone'); G.board[a[0]][a[1]]=null; G.board[p[0]][p[1]]=null; G.busy=false; updStats();
       if(L.isCleared(G.board)){ G.end=Date.now(); tick(); setTimeout(showWin,400); }
     },350);
   } else {
-    G.mis++; updStats();
+    G.mis++; ping('bad'); updStats();
     setTimeout(function(){ ela.classList.add('down'); el.classList.add('down'); if(G.ml.swap) memSwap(); G.busy=false; },800);
   }
 }
@@ -662,7 +684,7 @@ function showWin(){
   if(G.mode==='quake' && S.qLevel<Q_NAMES.length) txt.push('🔓 Đã mở khóa cấp '+(S.qLevel+1));
   if(rc){ txt.push('Kỷ lục: '+fmtTime(rc.best,dec)+(nb? ' 🏅 MỚI!':''));
     if(G.mode==='time') txt.push('Lần chơi thứ '+n+' · gần đây: '+rc.hist.slice(-5).map(function(x){ return fmtTime(x,true); }).join(' → ')); }
-  $('winTxt').textContent=txt.join('\n'); buildWinTable(); setNext();
+  $('winTxt').textContent=txt.join('\n'); buildWinTable(); setNext(); onWin();
   $('bShare').style.display='';
   $('bLB').style.display=(G.mode==='time' && LB_URL)?'':'none';
   $('mWin').classList.add('show');
@@ -927,7 +949,7 @@ function showScreen(name){ var b=document.body.classList; b.remove('s-home','s-l
 function done(key){ var r=S.rec[key]; return !!(r && r.best!==null); }
 function qUnlocked(n){ return n<=1 || done('q'+(n-1)); }
 function countDone(prefix,max){ var n=0; for(var i=0;i<max;i++) if(done(prefix+(prefix==='c'?i:i+1))) n++; return n; }
-function showHome(){
+function showHome(){ if($('hCupidT')) greetCupid();
   clearInterval(memT); memT=null; $('banner').hidden=true;
   var box=$('homeList'); box.innerHTML='';
   ['std','quake','memory','time'].forEach(function(m){
@@ -1014,14 +1036,115 @@ $('hSet').onclick=function(){ openSettings(false,false); };
   });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.querySelector('.modal.show'); if(m) closeModal(m); } });
 })();
+// ---------- Âm thanh, đọc chữ, Cupid dẫn game, chuỗi ngày, huy hiệu ----------
+if(S.snd===undefined) S.snd=true; if(S.voice===undefined) S.voice=true; if(!S.streak) S.streak={last:'',n:0,best:0}; if(!S.badges) S.badges={}; if(!S.learned) S.learned={};
+var AC=null;
+function tone(f,t0,d,type,vol){ try{ var o=AC.createOscillator(), g=AC.createGain(); o.type=type||'sine'; o.frequency.value=f; var t=AC.currentTime+t0;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.09,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+0.02); }catch(e){} }
+function ping(k){
+  if(!S.snd) return;
+  try{ if(!AC){ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; AC=new A(); } if(AC.state==='suspended') AC.resume(); }catch(e){ return; }
+  if(k==='tap') tone(620,0,0.07,'sine',0.07);
+  else if(k==='ok'){ tone(660,0,0.12,'triangle',0.1); tone(990,0.09,0.18,'triangle',0.1); }
+  else if(k==='bad'){ tone(200,0,0.18,'sawtooth',0.06); tone(150,0.1,0.2,'sawtooth',0.05); }
+  else if(k==='win'){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f,i*0.12,0.3,'triangle',0.1); }); }
+  else if(k==='badge'){ [784,988,1319].forEach(function(f,i){ tone(f,i*0.1,0.25,'sine',0.09); }); }
+}
+function speak(text,lang){
+  if(!S.voice || !text || !('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=.85; speechSynthesis.speak(u); }catch(e){}
+}
+function zip(a,b){ var o={}; a.split(' ').forEach(function(c,i){ o[c]=b.split(' ')[i]; }); return o; }
+var READ=(function(){
+  var r={};
+  var hi='あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん';
+  var ka='ア イ ウ エ オ カ キ ク ケ コ サ シ ス セ ソ タ チ ツ テ ト ナ ニ ヌ ネ ノ ハ ヒ フ ヘ ホ マ ミ ム メ モ ヤ ユ ヨ ラ リ ル レ ロ ワ ヲ ン';
+  var ro='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n';
+  [zip(hi,ro),zip(ka,ro),
+   zip('ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ','g n d r m b s ng j ch k t p h a ya eo yeo o yo u yu eu i'),
+   zip('α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ τ υ φ χ ψ ω','alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega'),
+   zip('А Б В Г Д Е Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я Ё','a b v g d ye zh z i y k l m n o p r s t u f kh ts ch sh shch (dấu_cứng) y (dấu_mềm) e yu ya yo'),
+   zip('א ב ג ד ה ו ז ח ט י כ ל מ נ ס ע פ צ ק ר ש ת','alef bet gimel dalet he vav zayin chet tet yod kaf lamed mem nun samekh ayin pe tsadi qof resh shin tav'),
+   zip('ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي','alif ba ta tha jim ha kha dal dhal ra zay sin shin sad dad ta za ayn ghayn fa qaf kaf lam mim nun ha waw ya')
+  ].forEach(function(m){ for(var k in m) r[k]=m[k].replace(/_/g,' '); });
+  return r;
+})();
+function langOf(ch){ var c=ch.codePointAt(0);
+  if(c>=0x3040&&c<=0x30FF) return 'ja-JP'; if((c>=0x3130&&c<=0x318F)||(c>=0xAC00&&c<=0xD7AF)) return 'ko-KR'; if(c>=0x370&&c<=0x3FF) return 'el-GR'; if(c>=0x400&&c<=0x4FF) return 'ru-RU';
+  if(c>=0x590&&c<=0x5FF) return 'he-IL'; if(c>=0x600&&c<=0x6FF) return 'ar-SA'; if(c>=0x4E00&&c<=0x9FFF) return 'zh-CN'; if(c>=0xE00&&c<=0xE7F) return 'th-TH';
+  if(c>=0x900&&c<=0x97F) return 'hi-IN'; if(c>=0x1780&&c<=0x17FF) return 'km-KH'; if(c>=0xE80&&c<=0xEFF) return 'lo-LA'; if(c>=0x1000&&c<=0x109F) return 'my-MM';
+  if(c>=0xB80&&c<=0xBFF) return 'ta-IN'; if(c>=0x980&&c<=0x9FF) return 'bn-BD'; if(c>=0x10A0&&c<=0x10FF) return 'ka-GE'; if(c>=0x530&&c<=0x58F) return 'hy-AM';
+  if(/^[A-Z0-9]$/.test(ch)) return 'en-US'; return null; }
+var lnT=null;
+function learnTile(el){
+  if(!G) return; var v=G.board[+el.dataset.r][+el.dataset.c], t=G.types[v], ch=t&&t.em; if(!ch) return;
+  var lang=langOf(ch); if(!lang) return;
+  var rd=READ[ch], box=$('learn');
+  if(rd || GLYPH[ch]){ var g=$('lnG'); g.innerHTML=GLYPH[ch]? '<svg viewBox="0 0 100 100"><path fill="hsl('+((ch.codePointAt(0)*47)%360)+',70%,42%)" d="'+GLYPH[ch]+'"/></svg>' : '<b>'+ch+'</b>';
+    $('lnR').textContent=rd||''; box.classList.add('on'); clearTimeout(lnT); lnT=setTimeout(function(){ box.classList.remove('on'); },1500); }
+  speak(ch,lang);
+}
+// ----- Cupid
+var CUPID_AUDIO={}; // sau này: {id:'data:audio/mp3;base64,...'} giọng Baby Cupid; có file thì dùng thay giọng máy
+function cupidSay(id,text,el){
+  if(el) el.textContent=text;
+  if(!S.voice) return;
+  if(CUPID_AUDIO[id]){ try{ new Audio(CUPID_AUDIO[id]).play(); return; }catch(e){} }
+  speak(T(text), LANG==='en'?'en-US':'vi-VN');
+}
+var GREET=['Xin chào! Mình là Baby Cupid. Hôm nay mình chơi chế độ nào nhỉ?','Thư giãn một chút nào, rồi mình thử thách trí nhớ nhé!','Chạm vào một chữ để nghe và học cách đọc nhé!','Mỗi ngày chơi một chút, bạn sẽ giỏi lên thấy rõ đó!'];
+function greetCupid(){ $('hCupidT').textContent=GREET[Math.floor(Math.random()*GREET.length)]; }
+var PRAISE=['Giỏi quá!','Tuyệt vời, bạn nhanh thật!','Chúc mừng bạn! Thử bài khó hơn nhé?','Hay lắm! Cupid thích lắm đó.'];
+// ----- Hướng dẫn lần đầu
+var TUT=[['Chạm 2 ô giống nhau. Đường nối giữa chúng được rẽ tối đa 2 lần.','👆🔗👆'],['Nối hết các cặp để lộ bức tranh ẩn bên dưới. Hết nước đi thì game tự xáo lại.','🖼️✨'],['Chơi với bộ chữ cái: chạm vào chữ để nghe đọc và xem cách đọc. Chơi càng nhiều, bạn càng biết nhiều chữ!','🔤🔊']];
+var tutI=0;
+function showTut(){ tutI=0; S.seenTut=true; save(); drawTut(); $('mTut').classList.add('show'); }
+function drawTut(){ $('tutSay').textContent=TUT[tutI][0]; $('tutImg').textContent=TUT[tutI][1]; $('tutNext').textContent=tutI<TUT.length-1?'Tiếp ▶':'Chơi thôi!'; speak(T(TUT[tutI][0]), LANG==='en'?'en-US':'vi-VN'); }
+$('tutNext').onclick=function(){ if(tutI<TUT.length-1){ tutI++; drawTut(); } else $('mTut').classList.remove('show'); };
+$('hHow').onclick=showTut;
+// ----- Chuỗi ngày, huy hiệu
+function dayKey(d){ return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); }
+function updStreak(){
+  var t=new Date(), today=String(dayKey(t)), y=new Date(t.getTime()-86400000), yk=String(dayKey(y)), st=S.streak;
+  if(st.last===today) return; st.n=(st.last===yk)? st.n+1 : 1; st.last=today; if(st.n>st.best) st.best=st.n; save(); drawChip();
+}
+function nDone(prefix,max){ var n=0; for(var i=1;i<=max;i++) if(done(prefix+i)) n++; return n; }
+var BADGES=[
+  {id:'first',ic:'🌱',n:'Khởi đầu',f:function(){ for(var k in S.rec) if(S.rec[k].best!==null) return true; return false; }},
+  {id:'star3',ic:'⭐',n:'Ba sao',f:function(){ for(var k in S.rec) if(S.rec[k].stars===3) return true; return false; }},
+  {id:'q3',ic:'🌋',n:'Động đất nhẹ',f:function(){ return nDone('q',7)>=3; }},
+  {id:'q7',ic:'🏔️',n:'Vượt Động đất',f:function(){ return nDone('q',7)>=7; }},
+  {id:'r10',ic:'🧠',n:'Luyện 10 bài',f:function(){ return nDone('r',20)>=10; }},
+  {id:'r20',ic:'🏆',n:'Trí nhớ vàng',f:function(){ return nDone('r',20)>=20; }},
+  {id:'m8',ic:'😎',n:'Qua Nghỉ chơi',f:function(){ return done('m8'); }},
+  {id:'s3',ic:'🔥',n:'Chuỗi 3 ngày',f:function(){ return S.streak.best>=3; }},
+  {id:'s7',ic:'🔥',n:'Chuỗi 7 ngày',f:function(){ return S.streak.best>=7; }},
+  {id:'l3',ic:'🔤',n:'Biết 3 bộ chữ',f:function(){ return Object.keys(S.learned).length>=3; }},
+  {id:'l10',ic:'🌏',n:'Biết 10 bộ chữ',f:function(){ return Object.keys(S.learned).length>=10; }}
+];
+function checkBadges(){ var nw=[]; BADGES.forEach(function(b){ if(!S.badges[b.id] && b.f()){ S.badges[b.id]=Date.now(); nw.push(b); } }); if(nw.length) save(); return nw; }
+function drawBadges(){ var c=$('pBadges'); c.innerHTML=''; BADGES.forEach(function(b){ var d=document.createElement('div'); d.className='bdg'+(S.badges[b.id]?' on':''); d.innerHTML='<b>'+b.ic+'</b>'; var t=document.createElement('span'); t.textContent=b.n; d.appendChild(t); c.appendChild(d); }); }
+function onWin(){
+  ping('win'); updStreak();
+  var cd=curDef&&curDef(); if(cd && cd.txt) S.learned[cd.id]=1;
+  var say=PRAISE[Math.floor(Math.random()*PRAISE.length)]; if(G.stars===3) say='Ba sao luôn! Trí nhớ siêu đẳng!';
+  var nw=checkBadges(); if(nw.length){ say+=' Huy hiệu mới: '+nw.map(function(b){ return b.ic+' '+b.n; }).join(', '); setTimeout(function(){ ping('badge'); },900); }
+  cupidSay('praise',say,$('wSay'));
+}
+// ----- Công tắc âm thanh
+function drawSnd(){ $('bSnd').textContent=S.snd?'🔊':'🔇'; $('hSnd').textContent=S.snd?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt'; $('sSnd').value=S.snd?'1':'0'; $('sVoice').value=S.voice?'1':'0'; }
+function setSnd(v){ S.snd=v; save(); drawSnd(); if(v) ping('ok'); }
+$('bSnd').onclick=$('hSnd').onclick=function(){ setSnd(!S.snd); };
+$('sSnd').onchange=function(){ setSnd(this.value==='1'); };
+$('sVoice').onchange=function(){ S.voice=this.value==='1'; save(); if(!S.voice && 'speechSynthesis' in window) speechSynthesis.cancel(); };
 // ---------- Hồ sơ người chơi ----------
 if(!S.prof) S.prof={name:'',av:'🦊'};
 var AVS=['🦊','🐼','🐯','🦁','🐸','🐵','🦄','🐙','🦉','🐧','🐶','🐱','🚀','⚡','🔥','🎯','👑','🧠'];
 function setAv(el,av){ el.innerHTML=''; if(av && av.indexOf('data:')===0){ var i=document.createElement('img'); i.src=av; el.appendChild(i); } else el.textContent=av||'🙂'; }
-function drawChip(){ var c=$('profChip'); c.innerHTML=''; var a=document.createElement('span'); a.className='av'; setAv(a,S.prof.av); var t=document.createElement('span'); t.textContent=S.prof.name||'Đặt biệt danh của bạn'; c.appendChild(a); c.appendChild(t); }
+function drawChip(){ var c=$('profChip'); c.innerHTML=''; var a=document.createElement('span'); a.className='av'; setAv(a,S.prof.av); var t=document.createElement('span'); t.textContent=(S.prof.name||'Đặt biệt danh của bạn')+(S.streak&&S.streak.n>=2?'  🔥'+S.streak.n+' ngày':''); c.appendChild(a); c.appendChild(t); }
 var pTmp=null;
 function drawProfModal(){ setAv($('pAv'),pTmp.av); var g=$('pGrid'); g.innerHTML=''; AVS.forEach(function(e){ var b=document.createElement('button'); b.textContent=e; if(pTmp.av===e) b.className='on'; b.onclick=function(){ pTmp.av=e; drawProfModal(); }; g.appendChild(b); }); }
-$('profChip').onclick=function(){ pTmp={name:S.prof.name||'',av:S.prof.av||'🦊'}; $('pName').value=pTmp.name; drawProfModal(); $('mProf').classList.add('show'); };
+$('profChip').onclick=function(){ drawBadges(); pTmp={name:S.prof.name||'',av:S.prof.av||'🦊'}; $('pName').value=pTmp.name; drawProfModal(); $('mProf').classList.add('show'); };
 $('pUp').onclick=function(){ $('pFile').click(); };
 $('pFile').onchange=function(){ var f=this.files[0]; this.value=''; if(!f) return; shrink(f,128,function(d){ if(d){ pTmp.av=d; drawProfModal(); } }); };
 $('pCancel').onclick=function(){ $('mProf').classList.remove('show'); };
@@ -1030,6 +1153,7 @@ drawChip();
 // ---------- Ngôn ngữ TV / EN ----------
 var LANG='vi'; try{ LANG=localStorage.getItem('ntlm_lang')==='en'?'en':'vi'; }catch(e){}
 var I18N_E={
+'Âm thanh':'Sound','Âm thanh: Bật':'Sound: On','Âm thanh: Tắt':'Sound: Off','Cách chơi':'How to play','Âm thanh trong game':'In-game sound','Đọc chữ khi chạm (giọng của máy)':'Read letters aloud when tapped (device voice)','Bật':'On','Tắt':'Off','Huy hiệu':'Badges','Xin chào! Mình là Baby Cupid. Hôm nay mình chơi chế độ nào nhỉ?':'Hello! I\'m Baby Cupid. Which mode shall we play today?','Thư giãn một chút nào, rồi mình thử thách trí nhớ nhé!':'Let\'s relax a little, then challenge our memory!','Chạm vào một chữ để nghe và học cách đọc nhé!':'Tap a letter to hear it and learn how to read it!','Mỗi ngày chơi một chút, bạn sẽ giỏi lên thấy rõ đó!':'Play a little every day and you\'ll see yourself improve!','Giỏi quá!':'Well done!','Tuyệt vời, bạn nhanh thật!':'Wonderful, you\'re quick!','Chúc mừng bạn! Thử bài khó hơn nhé?':'Congratulations! Shall we try a harder one?','Hay lắm! Cupid thích lắm đó.':'Great! Cupid loves it.','Ba sao luôn! Trí nhớ siêu đẳng!':'Three stars! Super memory!','Chạm 2 ô giống nhau. Đường nối giữa chúng được rẽ tối đa 2 lần.':'Tap 2 matching tiles. The path between them may turn at most 2 times.','Nối hết các cặp để lộ bức tranh ẩn bên dưới. Hết nước đi thì game tự xáo lại.':'Clear all the pairs to reveal the hidden picture. When no moves are left, the game reshuffles for you.','Chơi với bộ chữ cái: chạm vào chữ để nghe đọc và xem cách đọc. Chơi càng nhiều, bạn càng biết nhiều chữ!':'Play with an alphabet set: tap a letter to hear it and see how to read it. The more you play, the more letters you know!','Chơi thôi':'Let\'s play','Khởi đầu':'First steps','Ba sao':'Three stars','Động đất nhẹ':'Mild quake','Vượt Động đất':'Quake master','Luyện 10 bài':'10 lessons','Trí nhớ vàng':'Golden memory','Qua Nghỉ chơi':'Beat "Give up"','Chuỗi 3 ngày':'3-day streak','Chuỗi 7 ngày':'7-day streak','Biết 3 bộ chữ':'Know 3 alphabets','Biết 10 bộ chữ':'Know 10 alphabets','dấu cứng':'hard sign','dấu mềm':'soft sign',
 'Chữ Armenia':'Armenian alphabet',
 'Chữ Georgia':'Georgian alphabet',
 'Chữ Bengali':'Bengali alphabet',
@@ -1090,6 +1214,7 @@ var I18N_E={
 var I18N_SH={'chữ nhật':'rectangle','kim tự tháp':'pyramid','kim cương':'diamond','tròn':'round','tim':'heart','sao':'star'};
 var I18N_DIR={'sang trái':'left','sang phải':'right','xuống dưới':'down','lên trên':'up','ra ngoài':'outward','vào tâm':'to center'};
 var I18N_P=[
+[/(\d+) ngày/g,'$1 days'],[/Huy hiệu mới: /g,'New badge: '],
 [/Hoàn thành bài (\d+) để mở bài này/g,'Clear lesson $1 to unlock this one'],[/Hoàn thành bài (\d+) để mở/g,'Clear lesson $1 to unlock'],
 [/Luyện (\d+)\/(\d+) bài · thử thách (\d+)\/(\d+)/g,'Training $1/$2 · challenge $3/$4'],
 [/Luyện trí nhớ – bài (\d+)/g,'Memory training – lesson $1'],[/Bài (\d+)/g,'Lesson $1'],[/bài (\d+)/g,'lesson $1'],
@@ -1165,7 +1290,7 @@ function setLang(l){ LANG=l; try{ localStorage.setItem('ntlm_lang',l); }catch(e)
 $('hLang').onclick=$('bLang').onclick=function(){ setLang(LANG==='en'?'vi':'en'); };
 i18nObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','label']});
 i18nApply();
-fixOldImgs(function(ch){ showHome(); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
+fixOldImgs(function(ch){ showHome(); drawSnd(); greetCupid(); if(!S.seenTut) setTimeout(showTut,400); if(ch) toast('Đã xóa nền đen ở ảnh cũ'); });
 })();
 </script>
 </body>

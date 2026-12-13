@@ -4,7 +4,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':390,'height':780},accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(500)
+    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(500); pg.wait_for_timeout(600); pg.click('#mTut .xbtn')
     print('home visible', pg.is_visible('#home'), 'cards', len(pg.query_selector_all('.mcard')), 'app hidden', not pg.is_visible('#app'))
     pg.screenshot(path='/tmp/game/shotH.png')
     solve='''() => { const live=[...document.querySelectorAll('.tile:not(.gone)')];

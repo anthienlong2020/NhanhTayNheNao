@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg=b.new_context(viewport={'width':390,'height':780}).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(300)
+    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(300); pg.wait_for_timeout(600); pg.click('#mTut .xbtn')
     pg.click('#hSet'); pg.click('#mSet .xbtn'); print('settings closed', not pg.is_visible('#mSet'))
     pg.click('#profChip'); pg.keyboard.press('Escape'); print('prof esc closed', not pg.is_visible('#mProf'))
     pg.click('.mcard:nth-child(1)'); pg.click('.lcard:nth-child(1)'); pg.wait_for_timeout(400)

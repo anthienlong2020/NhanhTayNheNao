@@ -4,7 +4,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     ctx=b.new_context(viewport={'width':390,'height':780},accept_downloads=True); pg=ctx.new_page()
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(400)
+    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(400); pg.wait_for_timeout(600); pg.click('#mTut .xbtn')
     print('chip text', pg.inner_text('#profChip'))
     pg.click('#profChip'); pg.fill('#pName','LongOK'); pg.click('#pGrid button:nth-child(3)'); pg.click('#pSave'); pg.wait_for_timeout(200)
     print('chip after', pg.inner_text('#profChip'), '| home memory:', pg.inner_text('.mcard:nth-child(3) .st'))

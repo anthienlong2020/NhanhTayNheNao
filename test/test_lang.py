@@ -10,7 +10,7 @@ def scan(pg,tag):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg=b.new_context(viewport={'width':390,'height':780}).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(400)
+    pg.goto('file://'+sys.argv[1]); pg.wait_for_timeout(400); pg.wait_for_timeout(600); pg.click('#mTut .xbtn')
     pg.click('#hLang'); pg.wait_for_timeout(200); scan(pg,'home'); pg.screenshot(path='/tmp/game/enH.png')
     pg.click('#hSet'); scan(pg,'settings'); pg.click('#bClose')
     for i,m in enumerate([1,2,3,4]):

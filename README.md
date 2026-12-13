@@ -1,20 +1,23 @@
-# NhanhTayLeMat – Game nối hình (bản web)
+# Nhanh Tay Lẹ Mắt – game nối hình (bản web)
 
 Bản chơi thử: https://claude.ai/artifact/Hy3WTBWzAVV6HD8mD1KJEv (riêng tư của L)
+GitHub Pages (L tự bật): https://anthienlong2020.github.io/nhanh-tay-le-mat-web/
 
 ## Cấu trúc
-- `index.html` – BẢN CHẠY: mở bằng trình duyệt bất kỳ (máy tính, điện thoại). 1 file duy nhất, không cần mạng.
-- `logic.js` – phần LOGIC thuần (tạo bàn luôn giải được, tìm đường ≤2 lần rẽ có đi vòng ngoài bàn, gợi ý, kiểm tra hết nước, xáo trộn giữ giải được, hình dạng bàn).
-- `ui.html` – phần GIAO DIỆN (khuôn, chỗ `/*__LOGIC__*/` sẽ được chèn logic.js).
+- `index.html` – BẢN CHẠY, 1 file, không cần mạng.
+- `src/logic.js` – logic thuần (bàn giải được, tìm đường ≤2 lần rẽ, gợi ý, xáo, hình dạng bàn, dồn Động đất).
+- `src/ui.html` – giao diện (chỗ `/*__LOGIC__*/` chèn logic.js; có bảng dịch VI/EN, SVG các bảng chữ cái, âm thanh, huy hiệu...).
 - `build.js` – ghép: `node build.js .` → `dist/index.html` (chép ra `index.html` ở gốc).
-- `test_logic.js` – test logic: `node test/test_logic.js ./src/logic.js` (phải in ALL PASS).
-- `test_ui.py` – chạy thử giao diện bằng Playwright + Chrome.
+- `tools/extract_glyphs.py` – tạo hình vẽ SVG cho các bảng chữ cái từ phông Noto.
+- `test/` – `node test/test_logic.js $PWD/src/logic.js` (ALL PASS) và các test Playwright `test_*.py <đường dẫn index.html>`.
 
-## Luật chơi
-- Chạm 2 ô cùng hình, nối được bằng đường tối đa 3 đoạn thẳng (≤2 lần rẽ), đường được đi vòng ra ngoài mép bàn → 2 ô biến mất, lộ dần ảnh nền.
-- Hết nước: tự xáo lại (vẫn đảm bảo giải được). Gợi ý: 3 lượt/ván.
-- Cài đặt: kích thước bàn, hình dạng (chữ nhật, kim tự tháp, kim cương, tròn, tim, sao), tải ảnh riêng (N ảnh → 2N ô; thiếu thì lặp lại hoặc bù ảnh mặc định), ảnh nền riêng. Ảnh lưu trong trình duyệt.
+## Tính năng
+- Trang chủ 4 chế độ: Cổ điển (11 màn), Động đất (7 cấp mở khóa dần), Trí nhớ điên rồ (20 bài Luyện + 8 cấp Thử thách, bài cuối "Nghỉ chơi"), Vượt lên chính mình (màn theo mã, kỷ lục, ảnh khoe).
+- Hồ sơ người chơi (nickname + avatar) hiện trên ảnh khoe; chuỗi ngày chơi, huy hiệu.
+- Bộ ảnh mặc định + 19 bảng chữ cái (La-tinh, Hy Lạp, Nga, Nhật, Hàn, Hán, Nôm, Ả Rập, Thái, Khmer, Lào, Myanmar, Do Thái, Hindi, Phạn, Tamil, Bengali, Georgia, Armenia). Chạm chữ để xem cách đọc và nghe giọng đọc của máy.
+- Âm thanh tạo bằng code (bật/tắt), Cupid dẫn game (giọng máy, có chỗ cắm file giọng Baby Cupid: `CUPID_AUDIO`).
+- Tiếng Việt / English, PWA cài ra màn hình chính, giao diện trời xanh mây trắng.
 
 ## Việc tiếp theo (gợi ý)
-- Điểm số/bảng xếp hạng, âm thanh, cấp độ có giới hạn thời gian.
-- Trên 100 yêu cầu mới làm app riêng iOS/Android.
+- Thay giọng máy bằng giọng Baby Cupid; ảnh Cupid thật làm avatar.
+- Thêm cách đọc cho Thái, Khmer, Hindi...; bảng xếp hạng (L đã hoãn).
